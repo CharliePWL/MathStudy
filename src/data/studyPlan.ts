@@ -1,0 +1,108 @@
+import { StudyDay } from '../types';
+
+export const STUDY_PLAN: StudyDay[] = [
+  {
+    day: 1,
+    title: 'Functions & Numeral Systems',
+    subtitle: 'Core Coverage — Sessions 01 & 02',
+    type: 'core',
+    estimatedHours: 4.5,
+    sessionIds: ['s01', 's02'],
+    goals: [
+      'Master domain/range, injectivity, surjectivity, inverses, and function composition',
+      'Fluently convert between binary, octal, decimal, and hexadecimal (plus binary arithmetic)',
+      'Solve all 9 practice exam problems covering Sessions 01–02 by hand',
+    ],
+  },
+  {
+    day: 2,
+    title: 'Set Theory & Combinatorics',
+    subtitle: 'Core Coverage — Sessions 03 & 04',
+    type: 'core',
+    estimatedHours: 4.5,
+    sessionIds: ['s03', 's04'],
+    goals: [
+      'Prove set identities, evaluate Venn diagrams, power sets, and Cartesian products',
+      'Translate membership tables to binary/decimal bitsets',
+      'Apply multiplication rule, permutations, combinations, and basic probability axioms',
+    ],
+  },
+  {
+    day: 3,
+    title: 'Conditional Probability & Statistics',
+    subtitle: 'Core Coverage — Sessions 05 & 06',
+    type: 'core',
+    estimatedHours: 5.0,
+    sessionIds: ['s05', 's06'],
+    goals: [
+      'Solve contingency tables, Law of Total Probability, and Bayes’ Theorem problems',
+      'Compute sample mean, median, quartiles (book method), IQR, outliers, variance $s^2$, and $CV$',
+      'Understand NumPy ddof=0 vs ddof=1 pitfalls for exam multiple-choice',
+    ],
+  },
+  {
+    day: 4,
+    title: 'Linear Systems & Vector Spaces',
+    subtitle: 'Core Coverage — Sessions 07 & 08',
+    type: 'core',
+    estimatedHours: 5.0,
+    sessionIds: ['s07', 's08'],
+    goals: [
+      'Classify Echelon Form vs Reduced Row Echelon Form (RREF) vs Neither without mistakes',
+      'Perform Gaussian elimination by hand and write parametric vector solutions',
+      'Test linear independence/dependence and interpret spans and homogeneous systems',
+    ],
+  },
+  {
+    day: 5,
+    title: 'Matrix Algebra & Single-Variable Calculus',
+    subtitle: 'Core Coverage — Sessions 09 & 10',
+    type: 'core',
+    estimatedHours: 5.0,
+    sessionIds: ['s09', 's10'],
+    goals: [
+      'Compute matrix products, transposes, determinants, $2\\times 2$ and $n\\times n$ inverses, and NumPy indexing',
+      'Apply Invertible Matrix Theorem equivalences and solve $Ax=b$ via $A^{-1}$',
+      'Master limits, power/product/quotient/chain rules, exponential/log derivatives, and L’Hôpital’s rule',
+    ],
+  },
+  {
+    day: 6,
+    title: 'Gradients, Optimization & Exam Rules',
+    subtitle: 'Core Coverage — Sessions 11 & 12',
+    type: 'core',
+    estimatedHours: 4.0,
+    sessionIds: ['s11', 's12'],
+    goals: [
+      'Compute partial derivatives, gradient vectors $\\nabla f$, and gradient descent update steps',
+      'Classify stationary points using first and second derivative tests',
+      'Lock in WiseFlow exam rules: manual-only calculation, pre-printed signs, irreducible fractions, PDF documentation',
+    ],
+  },
+  {
+    day: 7,
+    title: 'Mock Exam & Weak Spots',
+    subtitle: 'Timed 4h WiseFlow Simulation + Flagged Queue',
+    type: 'mock',
+    estimatedHours: 5.0,
+    sessionIds: [],
+    goals: [
+      'Complete a realistic timed (4h) or untimed mock exam built from the hardest practice test problems',
+      'Clear every question you flagged as "Needs Review" during Days 1–6',
+      'Practice WiseFlow formatting rules (dot decimals, irreducible fractions, pre-printed minus signs)',
+    ],
+  },
+  {
+    day: 8,
+    title: 'Final Review & High-Yield Cheat Sheet',
+    subtitle: 'Condensed Theorems, Formulas & Final Pass',
+    type: 'final',
+    estimatedHours: 3.5,
+    sessionIds: [],
+    goals: [
+      'Do a rapid pass over the high-yield cheat sheet and every pitfall/trap list',
+      'Clear your Day 7–8 Needs Review queue to 0 remaining items',
+      'Verify your scientific calculator and printed/local PDF reference notes for Flowlock',
+    ],
+  },
+];
