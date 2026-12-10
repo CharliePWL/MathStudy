@@ -3,238 +3,246 @@ import { WalkthroughStep } from '../types';
 export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
   s01: [
     {
-      title: '1. What Is a Function? (The Vending Machine Rule)',
+      title: '1. What Is a Function? (Inputs, Outputs & What Breaks It)',
       explanation:
-        'Imagine a vending machine. You press a button ($x$) and one snack ($f(x)$) comes out. A **function** is any rule that takes an input $x$ and gives back **exactly one** output $f(x)$.\n- **Domain:** All buttons you are *allowed* to press without breaking the machine.\n- **Range:** All snacks that can *actually* come out.',
+        'A **function** is really just a fancy word for a rule or a machine. You drop a number $x$ in the top, the machine does some math to it, and **one** single answer $f(x)$ pops out the bottom.\n\nTwo quick words you will hear a lot:\n- **Domain** just means: *"What numbers are safe to drop in without breaking the machine?"*\n- **Range** just means: *"What answers can actually come out?"*\n\nLet’s pause and think: what kind of math actually breaks a function? Only three everyday things:\n1. **Dividing by zero** (we can never have $0$ on the bottom of a fraction).\n2. **Square root of a negative number** (like $\\sqrt{-9}$, which isn’t a real number).\n3. **Logarithm of zero or a negative number** (like $\\log(0)$ or $\\ln(-2)$).',
       workedExample: {
-        problem: 'If $f(x) = 2x + 3$, what is $f(4)$? And what is the domain of $g(x) = \\frac{1}{x - 5}$?',
+        problem:
+          'Say $f(x) = 2x + 3$. What is $f(4)$? And what numbers are NOT allowed in $g(x) = \\frac{1}{x - 5}$?',
         solution:
-          'For $f(4)$: replace $x$ with $4$: $f(4) = 2(4) + 3 = 8 + 3 = 11$.\nFor $g(x) = \\frac{1}{x - 5}$: you can NEVER divide by $0$! Setting the bottom to $0$ gives $x - 5 = 0 \\implies x = 5$. So $5$ is banned. Domain $= \\mathbb{R} \\setminus \\{5\\}$ ("all real numbers except 5").',
+          'Let’s take these one at a time:\n1. For $f(4)$, all it’s asking is: *"Wherever you see $x$, plug in $4$."* So:\n$$f(4) = 2(4) + 3 = 8 + 3 = 11$$\n2. Now look at $g(x) = \\frac{1}{x - 5}$. There is no square root and no log here—just a fraction! A fraction only breaks when its bottom equals $0$. Let’s check when that happens:\n$$x - 5 = 0 \\implies x = 5$$\nSo $5$ is the **only** bad input! Every other real number works great. In math symbols, we write that as $\\mathbb{R} \\setminus \\{5\\}$, which you just read out loud as *"all real numbers except 5."* ',
       },
       whyItWorks:
-        'Three things can break a real-number machine: (1) dividing by $0$, (2) taking a square root of a negative number ($\\sqrt{-4}$ is not real), and (3) taking $\\log$ or $\\ln$ of $0$ or a negative number.',
+        'Whenever a problem asks for the **domain**, don’t overthink it—just scan for fractions (bottom can’t be $0$), square roots (inside must be $\\ge 0$), and logs (inside must be $> 0$).',
     },
     {
-      title: '2. Chaining Functions Together (Composition: f(g(x)))',
+      title: '2. Chaining Two Functions Together: f(g(x))',
       explanation:
-        'Sometimes we feed the output of one machine straight into a second machine. We write $(f \\circ g)(x) = f(g(x))$. Always work **from the inside out**: do $g(x)$ first, then feed that result into $f$.',
+        'What if we hook two machines up back-to-back? You drop $x$ into the first machine, take whatever comes out, and immediately drop *that* answer into the second machine.\n\nIn math, we write $(f \\circ g)(x)$ or $f(g(x))$. The trick is super simple: **always start on the inside and work your way out.** So in $f(g(x))$, the $g$ machine goes **first**, and the $f$ machine goes **second**.',
       workedExample: {
-        problem: 'Let $f(x) = x^2$ and $g(x) = 3x + 1$. Find $(f \\circ g)(2)$ and $(g \\circ f)(2)$.',
+        problem: 'Let $f(x) = x^2$ and $g(x) = 3x + 1$. Find $f(g(2))$ and $g(f(2))$.',
         solution:
-          '- $(f \\circ g)(2) = f(g(2))$: first $g(2) = 3(2) + 1 = 7$. Then $f(7) = 7^2 = 49$.\n- $(g \\circ f)(2) = g(f(2))$: first $f(2) = 2^2 = 4$. Then $g(4) = 3(4) + 1 = 13$.\nNotice $49 \\neq 13$ — order matters!',
+          'Let’s do $f(g(2))$ from the inside out:\n- **Inside first:** plug $2$ into $g$: $g(2) = 3(2) + 1 = 6 + 1 = 7$.\n- **Outside second:** take that $7$ and plug it into $f$: $f(7) = 7^2 = 49$.\n\nNow let’s flip the order and try $g(f(2))$:\n- **Inside first:** plug $2$ into $f$: $f(2) = 2^2 = 4$.\n- **Outside second:** take that $4$ and plug it into $g$: $g(4) = 3(4) + 1 = 13$.\n\nNotice $49$ is NOT the same as $13$! Order definitely matters here.',
       },
     },
     {
-      title: '3. Running a Machine Backwards (Inverses, One-to-One & Onto)',
+      title: '3. Running a Function Backwards (Inverses)',
       explanation:
-        'An **inverse** $f^{-1}$ is the "undo" button. To undo $f(x) = 2x + 3$ (which multiplies by 2, then adds 3), you do the reverse in opposite order: subtract 3, then divide by 2: $f^{-1}(x) = \\frac{x - 3}{2}$.\n- A function can only be undone if it is **one-to-one** (different inputs never collide at the same output, like $x^2$ where $(-2)^2 = 2^2 = 4$) and **onto** (every target output is reachable).',
+        'Think of an **inverse** $f^{-1}(x)$ as an **undo button**. If $f(x)$ takes $3$ and turns it into $9$, then $f^{-1}$ takes $9$ and brings you right back to $3$.\n\nThink about getting dressed in the morning: you put on socks, then shoes. To undo that at night, you take off shoes first, then socks—opposite steps in the **reverse order**!\n\nTo find an inverse algebraically, just replace $f(x)$ with $y$, solve the equation to get $x$ all by itself, and swap the letters $x$ and $y$ at the very end.',
       workedExample: {
         problem: 'Find the inverse of $f(x) = \\frac{6}{5 - x}$.',
         solution:
-          'Write $y = \\frac{6}{5 - x}$ and solve for $x$:\n1. Multiply both sides by $(5 - x)$: $y(5 - x) = 6$\n2. Divide by $y$: $5 - x = \\frac{6}{y}$\n3. Rearrange for $x$: $x = 5 - \\frac{6}{y}$\n4. Swap $x$ and $y$: $f^{-1}(x) = 5 - \\frac{6}{x}$.',
+          'Let’s write $y = \\frac{6}{5 - x}$ and gently unwrap $x$ step by step:\n1. First, let’s get $5 - x$ out of the bottom by multiplying both sides by $(5 - x)$:\n$$y(5 - x) = 6$$\n2. Divide both sides by $y$:\n$$5 - x = \\frac{6}{y}$$\n3. Add $x$ to the right and subtract $\\frac{6}{y}$ from the left so $x$ is alone:\n$$x = 5 - \\frac{6}{y}$$\n4. Swap $x$ and $y$ to get our undo machine:\n$$f^{-1}(x) = 5 - \\frac{6}{x}$$',
       },
+      whyItWorks:
+        'A function can only have an undo button if it is **one-to-one** (two different inputs never give the same answer—otherwise how would you know which one to undo back to?) and **onto** (every target output can actually be reached).',
     },
     {
       title: '4. What Are Logarithms? (Just Missing Exponents!)',
       explanation:
-        'Exponents ask: *"$2$ to the power $5$ equals what?"* ($2^5 = 32$).\nLogarithms flip the question: *"$2$ to the power WHAT equals $32$?"* We write $\\log_2(32) = 5$.\n- Plain $\\log(x)$ means base $10$ ($\\log_{10} x$).\n- $\\ln(x)$ means base $e \\approx 2.718$ ($\\log_e x$).',
+        'Let’s clear up the #1 mystery in algebra: a **logarithm** is not a weird new shape—it is literally just asking for a **missing exponent**!\n\nCompare these two questions:\n- Exponent question: *"$2$ to the $5$th power equals what?"* $\\to$ $2^5 = 32$.\n- Logarithm question: *"$2$ to the WHAT power gives you $32$?"* $\\to$ $\\log_2(32) = 5$.\n\nWhenever you see $\\log_{\\text{base}}(\\text{number}) = \\text{exponent}$, read it out loud as: ***"The base raised to what exponent gives me this number?"***\n\nTwo shorthand notations to recognize right away:\n- Plain $\\log(x)$ (with no tiny number) means base $10$ ($\\log_{10} x$).\n- $\\ln(x)$ means base $e \\approx 2.718$ ($\\log_e x$).',
       workedExample: {
-        problem: 'Evaluate $\\log_2(16)$ and solve $\\log_{10}(x) = 3$.',
+        problem: 'Find $\\log_2(16)$, and solve $\\log_{10}(x) = 3$.',
         solution:
-          '- $\\log_2(16)$ asks: $2^? = 16$. Since $2\\times 2\\times 2\\times 2 = 16$, the answer is $4$.\n- $\\log_{10}(x) = 3$ translates to $10^3 = x$, so $x = 1000$.',
+          '- For $\\log_2(16)$, ask yourself: *"2 to what power equals 16?"* Let’s count: $2^1=2$, $2^2=4$, $2^3=8$, $2^4=16$. Boom—the missing exponent is **$4$**!\n- For $\\log_{10}(x) = 3$, remember the answer to a log (`3`) IS the exponent, and the tiny subscript (`10`) is the base. Rewrite it as a power: $10^3 = x$, so $x = 1000$.',
       },
       whyItWorks:
-        'Remember: **a logarithm is literally an exponent**. That’s why $\\log_b(1) = 0$ (anything to the 0 power is 1) and $\\log_b(b) = 1$ ($b^1 = b$).',
+        'Because a log is just an exponent, $\\log_b(1)$ is ALWAYS $0$ (anything to the $0$ power is $1$), and $\\log_b(b)$ is ALWAYS $1$ (anything to the $1$st power is itself).',
     },
   ],
 
   s02: [
     {
-      title: '1. Why Computers Don’t Count in Base 10',
+      title: '1. Why Computers Count in 0s and 1s (Place Value)',
       explanation:
-        'In everyday base 10, the number `342` means **$3$ hundreds + $4$ tens + $2$ ones** ($3\\cdot 10^2 + 4\\cdot 10^1 + 2\\cdot 10^0$). Notice the powers start at $0$ on the right!\nComputers use tiny switches that are either OFF (`0`) or ON (`1`), so they use **base 2 (binary)**—where each place value doubles instead of multiplying by 10: **$1, 2, 4, 8, 16, 32, 64, 128\\dots$**',
+        'Think back to elementary school when you learned what `342` means. Each column has a value that is $10$ times bigger than the column to its right:\n- Rightmost digit: ones ($10^0 = 1$)\n- Middle digit: tens ($10^1 = 10$)\n- Left digit: hundreds ($10^2 = 100$)\nSo `342` really means $3(100) + 4(10) + 2(1)$.\n\nComputers don’t have 10 fingers—they only have tiny electrical switches that are either **OFF (`0`)** or **ON (`1`)**. So instead of multiplying by $10$ each step left, **binary (base 2)** multiplies by $2$ each step left: **$1, 2, 4, 8, 16, 32, 64, 128\\dots$**',
       workedExample: {
-        problem: 'Convert binary $10110_2$ to normal decimal.',
+        problem: 'Turn the binary number `10110₂` into a normal base-10 number.',
         solution:
-          'Write place values from right to left ($2^0=1, 2^1=2, 2^2=4, 2^3=8, 2^4=16$):\n- `1` $\\times 16 = 16$\n- `0` $\\times 8 = 0$\n- `1` $\\times 4 = 4$\n- `1` $\\times 2 = 2$\n- `0` $\\times 1 = 0$\nAdd them up: $16 + 4 + 2 = 22_{10}$.',
+          'Write the powers of $2$ above each digit, starting with $1$ on the far right and doubling as you move left (`16, 8, 4, 2, 1`). Now just add up the places that have a `1` switched ON:\n- `1` in the $16$s place $= 16$\n- `0` in the $8$s place $= 0$\n- `1` in the $4$s place $= 4$\n- `1` in the $2$s place $= 2$\n- `0` in the $1$s place $= 0$\nAdd the ON switches together: $16 + 4 + 2 = 22$!',
       },
     },
     {
-      title: '2. Decimal → Binary (Subtracting Powers of 2)',
+      title: '2. Going Backwards: Normal Number → Binary',
       explanation:
-        'To turn a decimal number like `49` into binary, list powers of 2 (`64, 32, 16, 8, 4, 2, 1`) and greedily pick the biggest ones that fit!',
+        'How do we turn a normal number like `49` into binary? Just list out the doubling place values (`64, 32, 16, 8, 4, 2, 1`) and ask from left to right: *"Does this piece fit inside what I have left?"* If yes, write `1` and subtract it. If it’s too big, write `0`.',
       workedExample: {
-        problem: 'Write $49_{10}$ in binary.',
+        problem: 'Write $49$ in binary.',
         solution:
-          '1. Largest power of 2 $\\le 49$ is $32$: $49 - 32 = 17$ left. (Put `1` at $32$)\n2. Next is $16$: $17 - 16 = 1$ left. (Put `1` at $16$)\n3. $8, 4, 2$ are all $> 1$, so put `0, 0, 0`.\n4. $1$ fits into $1$: $1 - 1 = 0$. (Put `1` at $1$)\nResult: `110001₂`.',
+          'Start with $49$ and work down the powers of $2$:\n1. Does `64` fit in `49`? No, too big.\n2. Does `32` fit in `49`? **Yes!** Write `1`, and $49 - 32 = 17$ left.\n3. Does `16` fit in `17`? **Yes!** Write `1`, and $17 - 16 = 1$ left.\n4. Do `8`, `4`, or `2` fit in `1`? No, no, no $\\to$ write `0`, `0`, `0`.\n5. Does `1` fit in `1`? **Yes!** Write `1`, and $1 - 1 = 0$ left.\nPut the digits together: `110001₂`!',
       },
     },
     {
       title: '3. Hexadecimal (Base 16) & The 4-Bit Shortcut',
       explanation:
-        'Long binary strings like `1101101111110101` are awful for humans to read. Programmers pack **4 binary bits** into **1 hexadecimal digit**! Because 4 bits go from `0` to `15`, base 16 uses `0–9` and then letters **`A=10, B=11, C=12, D=13, E=14, F=15`**.',
+        'Reading a huge binary number like `11011011` makes your eyes hurt. So programmers bundle **4 binary digits** together into **1 hexadecimal (base 16) digit**!\n\nWith 4 binary bits (`8, 4, 2, 1`), the biggest value is $8+4+2+1 = 15$, so we need single symbols for $0$ through $15$. For $0$–$9$ we use normal digits, and for $10$–$15$ we borrow letters:\n**`A = 10, B = 11, C = 12, D = 13, E = 14, F = 15`.**',
       workedExample: {
-        problem: 'Convert $3A_{16}$ to decimal, and convert `11010101₂` to hex.',
+        problem: 'Turn `3A₁₆` into normal decimal, and turn `11010101₂` into hex.',
         solution:
-          '- $3A_{16} = 3\\times 16^1 + 10\\times 16^0 = 48 + 10 = 58_{10}$.\n- Split `11010101` into 4-bit groups from the right: `1101 | 0101`.\n  `1101` $= 8+4+1 = 13 = \\text{D}$; `0101` $= 4+1 = 5$. Answer: `D5₁₆`.',
+          '- For `3A₁₆`: the right column is ones ($16^0 = 1$) and the left column is sixteens ($16^1 = 16$). Remember `A` means `10`, so:\n  $3(16) + 10(1) = 48 + 10 = 58$.\n- For `11010101₂`: chop it into groups of 4 from **right to left**: `1101 | 0101`.\n  - Left group `1101`: using `8, 4, 2, 1`, that’s $8 + 4 + 0 + 1 = 13$, which is **`D`**.\n  - Right group `0101`: that’s $0 + 4 + 0 + 1 = 5$, which is **`5`**.\n  Put them side by side: **`D5₁₆`**!',
       },
       whyItWorks:
-        'Always group binary digits from **right to left**! If the leftmost group is short (e.g. `101`), pad zeros on the left (`0101` $= 5$). For octal (base 8), group by **3 bits** instead of 4.',
+        'Always slice your 4-bit groups starting from the **right**! If the leftmost group only has 2 or 3 bits (like `101`), just imagine zeros in front (`0101` $= 5$).',
     },
     {
-      title: '4. Binary Addition & Multiplication',
+      title: '4. Adding Binary Numbers by Hand',
       explanation:
-        'Adding binary works just like normal addition, except whenever two bits add up to $2$ (`1 + 1`), write `0` and carry `1` (`10₂`). Whenever three bits add to $3$ (`1 + 1 + 1`), write `1` and carry `1` (`11₂`).',
+        'Adding in binary works the exact same way as grade-school addition—just carry at `2` instead of `10`!\n- $0 + 0 = 0$\n- $1 + 0 = 1$\n- $1 + 1 = 2$ $\\to$ in binary $2$ is `10`, so write **`0`** and carry **`1`**.\n- $1 + 1 + 1 = 3$ $\\to$ in binary $3$ is `11`, so write **`1`** and carry **`1`**.',
       workedExample: {
-        problem: 'Compute $1011_2 + 1101_2$.',
+        problem: 'Add `1011₂` and `1101₂`.',
         solution:
-          'Right to left:\n- Col 1 ($2^0$): $1 + 1 = 2 \\to$ write `0`, carry `1`\n- Col 2 ($2^1$): $1 + 0 + \\text{carry } 1 = 2 \\to$ write `0`, carry `1`\n- Col 3 ($2^2$): $0 + 1 + \\text{carry } 1 = 2 \\to$ write `0`, carry `1`\n- Col 4 ($2^3$): $1 + 1 + \\text{carry } 1 = 3 \\to$ write `1`, carry `1`\nResult: `11000₂` (check: $11 + 13 = 24$, and `11000₂` $= 16 + 8 = 24$!).',
+          'Line them up and add one column at a time from **right to left**:\n- Ones place: $1 + 1 = 2$ $\\to$ write `0`, carry `1`.\n- Twos place: $1 + 0 + (\\text{carry } 1) = 2$ $\\to$ write `0`, carry `1`.\n- Fours place: $0 + 1 + (\\text{carry } 1) = 2$ $\\to$ write `0`, carry `1`.\n- Eights place: $1 + 1 + (\\text{carry } 1) = 3$ $\\to$ write `1`, carry `1` to a new 16s column.\nResult: **`11000₂`**. Let’s sanity-check in normal numbers: `1011₂` is $11$, `1101₂` is $13$, $11+13=24$, and `11000₂` $= 16+8 = 24$. Spot on!',
       },
     },
   ],
 
   s03: [
     {
-      title: '1. What Is a Set? (The Bag of Unique Items)',
+      title: '1. What Is a Set? (Just a Bag of Unique Items)',
       explanation:
-        'A **set** is just a collection of distinct items written inside curly braces $\\{\\dots\\}$. Two golden rules:\n1. **Order doesn’t matter:** $\\{1, 2, 3\\} = \\{3, 1, 2\\}$.\n2. **No duplicates:** you never list the same item twice.\n$|A|$ simply means *"how many items are in bag $A$?"*',
+        'A **set** is literally just a collection (think of a bag or playlist) of unique things written inside curly braces $\\{\\dots\\}$. Only two simple rules apply:\n1. **Order doesn’t matter:** $\\{1, 2, 3\\}$ is the exact same set as $\\{3, 1, 2\\}$.\n2. **No repeats:** every item only gets listed once.\n\nWhen you see vertical bars around a set like $|A|$, read it out loud as: ***"How many items are inside set $A$?"***',
       workedExample: {
-        problem: 'If $A = \\{2, 4, 6, 8\\}$ and $B = \\{x \\in \\mathbb{Z} \\mid 1 \\le x \\le 5\\}$, what are $|A|$ and $B$?',
+        problem:
+          'If $A = \\{2, 4, 6, 8\\}$ and $B = \\{x \\in \\mathbb{Z} \\mid 1 \\le x \\le 5\\}$, what is $|A|$, and what is inside $B$?',
         solution:
-          '$|A| = 4$ (4 items). The symbol $\\mid$ means "such that", and $\\mathbb{Z}$ means whole numbers, so $B = \\{1, 2, 3, 4, 5\\}$ and $|B| = 5$.',
+          '- Count the items in $A$: there are `4` numbers, so $|A| = 4$.\n- Now let’s translate $B$ into plain English! $\\in$ means *"is in"*, $\\mathbb{Z}$ means *"whole numbers"*, and $\\mid$ means *"such that"*. So $B$ says: *"all whole numbers from 1 up to 5."* That gives $B = \\{1, 2, 3, 4, 5\\}$, and $|B| = 5$.',
       },
     },
     {
       title: '2. Combining, Overlapping & Subtracting Sets',
       explanation:
-        'Suppose $A = \\{1, 2, 3\\}$ and $B = \\{3, 4, 5\\}$:\n- **Union ($A \\cup B$):** Throw both bags together (remove duplicates): $\\{1, 2, 3, 4, 5\\}$.\n- **Intersection ($A \\cap B$):** Keep ONLY items in **both** bags: $\\{3\\}$.\n- **Difference ($A - B$ or $A \\setminus B$):** Start with $A$, throw away anything that’s also in $B$: $\\{1, 2\\}$.\n- **Complement ($A^c$):** Everything in the whole universe $U$ that is **outside** $A$.',
+        'Think of two bags, $A = \\{1, 2, 3\\}$ and $B = \\{3, 4, 5\\}$. Here are the four operations in plain English:\n- **Union ($A \\cup B$):** Notice the cup $\\cup$ holds everything! Pour both bags together: $\\{1, 2, 3, 4, 5\\}$ (in $A$ **OR** $B$).\n- **Intersection ($A \\cap B$):** Only keep what is in **BOTH** bags (the overlap): $\\{3\\}$.\n- **Difference ($A - B$ or $A \\setminus B$):** Start with $A$, and kick out anything that also shows up in $B$: $\\{1, 2\\}$.\n- **Complement ($A^c$):** Everything in the whole problem that is **NOT** in $A$.',
       workedExample: {
-        problem: 'In a class, 20 students like Python, 15 like Java, and 8 like BOTH. How many like Python OR Java?',
+        problem:
+          'In a class, 20 people like Python, 15 like Java, and 8 like BOTH. How many students like at least one of the two?',
         solution:
-          'If you just add $20 + 15 = 35$, you counted the 8 "both" students twice! Subtract the overlap once:\n$|P \\cup J| = 20 + 15 - 8 = 27$ students.',
+          'Careful! If you just add $20 + 15 = 35$, you accidentally counted the $8$ people who like BOTH **twice** (once in the Python group and once in the Java group).\nTo fix that, subtract the overlap once:\n$$20 + 15 - 8 = 27\\text{ students.}$$',
       },
     },
     {
-      title: '3. Subsets, Power Sets & Cartesian Products',
+      title: '3. Subsets, Power Sets & Pairing Up Items',
       explanation:
-        '- **$A \\subseteq B$** means every item in $A$ is inside $B$ (like a small circle sitting inside a big circle in a Venn diagram!).\n- **Power set $\\mathcal{P}(A)$:** All possible subsets you can pick from $A$. With $n$ items, each item can either be IN or OUT (2 choices), so there are **$2^n$** subsets.\n- **Cartesian product $A \\times B$:** Every ordered pair $(a, b)$. Size $= |A| \\times |B|$.',
+        '- **Subset ($A \\subseteq B$):** Every single thing in $A$ is also inside $B$. In a Venn diagram, circle $A$ sits completely *inside* circle $B$!\n- **Power Set $\\mathcal{P}(A)$:** The collection of every smaller subset you could build from $A$ (including empty $\\emptyset$ and $A$ itself). If $A$ has $n$ items, each item gets a simple yes/no choice (`in` or `out`), so there are $2 \\times 2 \\times \\dots = 2^n$ total subsets.\n- **Cartesian Product ($A \\times B$):** Every ordered pair `(item from A, item from B)`. Think of outfits: 2 shirts and 3 pants make $2 \\times 3 = 6$ pairs.',
       workedExample: {
-        problem: 'Let $A = \\{1, 2\\}$ and $B = \\{x, y, z\\}$. How many subsets does $A$ have, and how big is $A \\times B$?',
+        problem: 'If $A = \\{1, 2\\}$ and $B = \\{x, y, z\\}$, how many subsets does $A$ have, and how many pairs are in $A \\times B$?',
         solution:
-          '- Subsets of $A$: $2^2 = 4$ (specifically $\\emptyset, \\{1\\}, \\{2\\}, \\{1,2\\}$).\n- Size of $A \\times B$: $|A| \\cdot |B| = 2 \\times 3 = 6$ pairs.',
+          '- $A$ has $2$ items, so it has $2^2 = 4$ subsets: $\\emptyset$, $\\{1\\}$, $\\{2\\}$, and $\\{1, 2\\}$.\n- For $A \\times B$, multiply the sizes: $|A| \\times |B| = 2 \\times 3 = 6$ pairs.',
       },
     },
     {
       title: '4. Membership Tables (Turning Set Logic into 0s and 1s)',
       explanation:
-        'In a membership table, `1` means "item is IN the set" and `0` means "item is NOT in the set".\n- $X \\cup Y$ is `1` if **at least one** of $X, Y$ is `1`.\n- $X \\cap Y$ is `1` if **both** are `1`.\n- $X^c$ **flips** `1` to `0` and `0` to `1`.\n- $X - Y$ is `1` ONLY if $X=1$ and $Y=0$.',
+        'A membership table checks whether an element is inside a tricky set formula using `1` for **"Yes, it’s in there"** and `0` for **"No, it’s NOT in there"**:\n- $X \\cup Y$ is `1` if **at least one** of $X$ or $Y$ is `1`.\n- $X \\cap Y$ is `1` ONLY if **both** are `1`.\n- $X^c$ just **flips** `1` $\\leftrightarrow$ `0`.\n- $X - Y$ ("in $X$ and NOT in $Y$") is `1` ONLY when $X = 1$ and $Y = 0$.',
       workedExample: {
-        problem: 'If $A=1, B=0, C=1$, is the element in $(A \\cup B) - C$?',
+        problem: 'Suppose $A = 1, B = 0, C = 1$. Is the element inside $(A \\cup B) - C$?',
         solution:
-          'First $A \\cup B = 1 \\cup 0 = 1$. Next subtract $C = 1$: since it IS in $C$, it gets removed! So $1 - 1 = 0$.',
+          'Work inside the parentheses first:\n1. $A \\cup B = 1 \\cup 0 = 1$ (since it’s in $A$, it’s in $A$ or $B$).\n2. Now do $- C$: we have $1 - 1$. Remember subtraction kicks out anything inside $C$! Since it IS in $C$ (`1`), it gets kicked out $\\implies 0$.',
       },
     },
   ],
 
   s04: [
     {
-      title: '1. Counting Choices Without Listing Everything',
+      title: '1. Smart Counting (The Multiplication Rule)',
       explanation:
-        'Suppose you design a laptop with 5 memory options, 3 screens, and 4 hard drives. Every choice branches out, so total combinations $= 5 \\times 3 \\times 4 = 60$. That’s the **Multiplication Rule**!',
+        'Imagine building a custom laptop: you pick 1 of 5 memory sizes, then 1 of 3 screens, then 1 of 4 drives. Instead of writing out all combinations one by one, you simply multiply the number of choices at each step:\n$$5 \\times 3 \\times 4 = 60\\text{ laptops}$$\nThat’s the **Multiplication Rule**—whenever choices happen one after another, multiply them!',
       workedExample: {
-        problem: 'How many 4-digit PINs can you make using digits 0–9 if digits CAN repeat?',
+        problem: 'How many 4-digit PIN codes can you make from digits `0–9` if you ARE allowed to repeat digits?',
         solution:
-          'There are $10$ digits (`0` through `9`). Each of the $4$ slots has $10$ choices:\n$10 \\times 10 \\times 10 \\times 10 = 10^4 = 10{,}000$.',
+          'Count how many options each slot has (`0, 1, 2, 3, 4, 5, 6, 7, 8, 9` = **10 digits**):\n- Slot 1: 10 choices\n- Slot 2: 10 choices\n- Slot 3: 10 choices\n- Slot 4: 10 choices\nMultiply them: $10 \\times 10 \\times 10 \\times 10 = 10^4 = 10{,}000$ PINs.',
       },
     },
     {
-      title: '2. Order Matters (Permutation) vs Order Ignored (Combination)',
+      title: '2. Does Order Matter? (Permutations vs Combinations)',
       explanation:
-        'When you pick $r$ items from $n$ items **without repeating**:\n- **Order matters** (1st, 2nd, 3rd place race): multiply down $r$ times: $P(n, r) = \\frac{n!}{(n - r)!}$.\n- **Order does NOT matter** (picking a 3-person team): divide out the $r!$ duplicate orderings: $\\binom{n}{r} = \\frac{n!}{r!(n - r)!}$.',
+        'When you pick $r$ items from $n$ items **without repeating**, ask yourself one quick question: ***"Does the order I pick them in change the result?"***\n\n- **YES, order matters (Permutation):** Like 1st, 2nd, and 3rd place medals in a race. If there are 5 runners, 1st place has 5 choices, 2nd has 4, 3rd has 3: $5 \\times 4 \\times 3$. In formula form: $P(n, r) = \\frac{n!}{(n - r)!}$.\n- **NO, order doesn’t matter (Combination):** Like picking 2 friends to come to dinner (`Alex & Sam` is the exact same group as `Sam & Alex`). Just take the permutation count and **divide by the duplicate orderings ($r!$)** so we don’t overcount: $\\binom{n}{r} = \\frac{n!}{r!(n - r)!}$.',
       workedExample: {
-        problem: 'From 5 students, how many ways can you pick a 2-person committee (order doesn’t matter)?',
+        problem: 'From 5 students, how many ways can you pick a 2-person study group?',
         solution:
-          '$$\\binom{5}{2} = \\frac{5!}{2!\\,3!} = \\frac{5 \\times 4}{2 \\times 1} = 10$$',
+          'Does order matter for a study group? Nope—picking Alex then Sam is the same group as Sam then Alex! So we use combinations:\n$$\\binom{5}{2} = \\frac{5!}{2!\\,3!} = \\frac{5 \\times 4}{2 \\times 1} = \\frac{20}{2} = 10\\text{ groups.}$$',
       },
     },
     {
-      title: '3. Classical Probability & The "1 Minus None" Superpower',
+      title: '3. Probability & The "1 Minus None" Shortcut',
       explanation:
-        'Probability is always between `0` (0%, impossible) and `1` (100%, guaranteed): $P(A) = \\frac{\\text{favorable outcomes}}{\\text{total outcomes}}$.\nOften a question asks: *"What is the probability that **at least one** succeeds?"* Computing all ways directly is painful. Instead, compute the **opposite** (all fail) and subtract from $1$!',
+        'Probability is just a fraction between `0` (impossible, 0%) and `1` (100% guaranteed):\n$$P(\\text{event}) = \\frac{\\text{number of ways it happens}}{\\text{total equally likely ways}}$$\n\nNow here is a huge time-saving trick! Whenever a problem asks for the chance that **at least one** thing happens (like *"at least one test passes"*), doing it directly takes forever because you have to add up "only #1 passes + only #2 passes + both pass".\n\nInstead, look at the **exact opposite**: the ONLY way *"at least one passes"* fails is if **EVERY SINGLE ONE FAILS**. Just find the chance they all fail, and subtract from `1`!',
       workedExample: {
-        problem: 'You try guessing a 4-option multiple-choice question twice (independently) or run two independent tests with pass rates 0.8 and 0.7. What is the probability at least one test passes?',
+        problem: 'Two independent tests have pass chances $0.8$ (80%) and $0.7$ (70%). What is the probability that **at least one** passes?',
         solution:
-          '- Fail rate 1 $= 1 - 0.8 = 0.2$\n- Fail rate 2 $= 1 - 0.7 = 0.3$\n- Chance BOTH fail $= 0.2 \\times 0.3 = 0.06$\n- Chance at least one passes $= 1 - 0.06 = 0.94$ (94%)!',
+          'Don’t add $0.8 + 0.7$ (that gives $1.5$, which is over 100%!). Flip it instead:\n1. Chance Test 1 fails $= 1 - 0.8 = 0.2$\n2. Chance Test 2 fails $= 1 - 0.7 = 0.3$\n3. Since they are independent, multiply to get the chance **BOTH fail**: $0.2 \\times 0.3 = 0.06$ (6%).\n4. Subtract from $1$ to get everything else (at least one passes): $1 - 0.06 = 0.94$ (94%)!',
       },
       whyItWorks:
-        'Either **none** pass, or **at least one** passes—there are no other possibilities, so those two probabilities must add up to $1.00$!',
+        'Either **zero** tests pass, OR **at least one** passes—there is no third option! Because all possibilities must add up to $1$ (100%), $P(\\text{at least one}) = 1 - P(\\text{none})$.',
     },
   ],
 
   s05: [
     {
-      title: '1. What Does "Given That" ($\\mid$) Actually Mean?',
+      title: '1. What Does "Given That" ($\\mid$) Mean?',
       explanation:
-        'When someone says $P(A \\mid B)$ ("probability of $A$ **given** $B$"), they are handing you new information: **$B$ definitely happened!**\nSo throw away every outcome where $B$ didn’t happen. $B$ becomes your brand-new 100% total (the denominator)!',
+        'When you see $P(A \\mid B)$, read the vertical bar $\\mid$ as **"given that"**. So $P(A \\mid B)$ literally asks: ***"Suppose we ALREADY know $B$ happened. Now what is the probability of $A$?"***\n\nThink of it like zooming in with a camera, or putting a filter on a spreadsheet. Since you KNOW $B$ is true, every case where $B$ didn’t happen gets thrown in the trash. **$B$ becomes your brand-new denominator!**\n$$P(A \\mid B) = \\frac{P(A \\text{ and } B)}{P(B)}$$',
       workedExample: {
-        problem: 'In a survey of 100 people, 40 have a cat, and 10 of those cat owners ALSO have a dog. Given someone has a cat, what is the probability they have a dog?',
+        problem:
+          'Out of 100 people surveyed, 40 own a cat, and 10 of those cat owners also own a dog. Given that a person owns a cat, what is the probability they own a dog?',
         solution:
-          'Filter down to ONLY the $40$ cat owners. Out of those $40$, $10$ have a dog:\n$$P(\\text{Dog} \\mid \\text{Cat}) = \\frac{10}{40} = 0.25$$ (Notice we divided by $40$, NOT $100$!)',
+          'We are **given** the person owns a cat—so throw away the 60 non-cat-owners! Zoom into ONLY the $40$ cat owners. Out of those $40$, $10$ also own a dog:\n$$P(\\text{Dog} \\mid \\text{Cat}) = \\frac{10}{40} = 0.25\\text{ (25\\%)}$$\nNotice how crucial it was to divide by $40$, NOT $100$!',
       },
     },
     {
-      title: '2. Turning Percentages into a Concrete "100-People" Picture',
+      title: '2. Turn Confusing Percentages into "100 People"',
       explanation:
-        'Conditional probability word problems feel abstract with decimals like `0.3` and `0.4`. A foolproof beginner trick: **pretend there are 100 (or 1000) people**, and fill in the exact counts!',
+        'Sometimes a word problem throws lots of percentages at you and asks for something backwards like $P(A \\mid \\text{not } B)$. Instead of drowning in symbols, try Sal’s favorite trick: **pretend there are 100 (or 1000) total people** and write down the exact counts!',
       workedExample: {
-        problem: '30% pass Math, 30% pass Programming, and 40% of those who pass Programming also pass Math. Find $P(\\text{Math} \\mid \\text{NOT Programming})$.',
+        problem:
+          '30% of students pass Math, 30% pass Programming, and 40% of Programming passers also pass Math. Find $P(\\text{Math} \\mid \\text{did NOT pass Programming})$.',
         solution:
-          'Pretend 100 students:\n- 30 pass Programming, 70 do NOT pass Programming.\n- 40% of those 30 Programming passers ($0.4 \\times 30 = 12$) also pass Math.\n- Since 30 total pass Math, $30 - 12 = 18$ Math passers must be among the 70 who didn’t pass Programming!\n- Divide: $18 / 70 \\approx 0.2571$.',
+          'Let’s picture **100 students**:\n- 30 students pass Programming, so $100 - 30 = 70$ students did **NOT** pass Programming.\n- 40% of those 30 Programming passers ($0.4 \\times 30 = 12$ students) passed **both**.\n- We were told 30 students pass Math in total. Since $12$ of them are in the Programming group, the other $30 - 12 = 18$ Math passers MUST be inside the 70 who didn’t pass Programming!\n- Now divide: out of the $70$ non-Programming students, $18$ passed Math:\n$$\\frac{18}{70} \\approx 0.2571$$',
       },
     },
     {
-      title: '3. Law of Total Probability & Bayes’ Theorem',
+      title: '3. Total Probability & Bayes’ Theorem (Splitting into Groups)',
       explanation:
-        '- **Total Probability:** Split everyone into non-overlapping groups (e.g. goes to doctor vs doesn’t). Multiply `(group size) × (chance inside that group)` for each group, and add.\n- **Bayes’ Theorem:** Uses that same total as the denominator so you can flip $P(\\text{Test}+ \\mid \\text{Disease})$ into $P(\\text{Disease} \\mid \\text{Test}+)$.',
+        '- **Total Probability:** To find the overall chance of $A$, break the population into clean groups (like *"visits a doctor"* vs *"doesn’t"*). Multiply each group’s share by the chance inside that group, then add them up.\n- **Bayes’ Theorem:** Uses that exact same total as the denominator so you can flip a conditional probability around—for example, turning *"chance a test says positive IF you are sick"* into *"chance you are ACTUALLY sick IF the test says positive."* Just take `(the group we want) / (all ways to get a positive)`.',
       workedExample: {
-        problem: '70% of people go to the doctor regularly; 75% of them get sick. Of the remaining 30%, 95% get sick. What fraction of ALL people get sick?',
+        problem:
+          'Suppose 70% of people visit the doctor regularly, and 75% of them get sick this winter. Of the other 30%, 95% get sick. What percent of ALL people get sick?',
         solution:
-          '$P(\\text{Sick}) = 0.70(0.75) + 0.30(0.95) = 0.525 + 0.285 = 0.81$ (81%).',
+          'Add the sick share from both groups:\n- Regulars who get sick: $0.70 \\times 0.75 = 0.525$ (52.5% of everyone)\n- Non-regulars who get sick: $0.30 \\times 0.95 = 0.285$ (28.5% of everyone)\nAdd them together: $0.525 + 0.285 = 0.81$ (81% overall)!',
       },
     },
   ],
 
   s06: [
     {
-      title: '1. Finding the Center: Mean, Median, and Mode',
+      title: '1. Where Is the Middle? (Mean, Median & Mode)',
       explanation:
-        'Suppose your last 5 API response times (ms) are `10, 12, 12, 16, 100`:\n- **Mean ($\\bar{x}$):** Add them all and divide by $5$: $150 / 5 = 30$. Notice `100` dragged the mean way up!\n- **Median:** Sort them smallest-to-largest and pick the exact middle: **`12`**. (If $n$ is even, average the two middle values.)\n- **Mode:** Most frequent value: **`12`**.',
+        'Suppose you have a bunch of numbers, like 5 server response times (in ms): `10, 12, 12, 16, 100`. There are three ways to describe the "center":\n- **Mean ($\\bar{x}$):** The normal everyday average—add them up and divide by how many numbers there are ($150 / 5 = 30$). Watch out: one huge outlier like `100` pulls the mean way up!\n- **Median:** Line the numbers up from smallest to largest and point to the one right in the middle: **`12`**. (If there’s an even number of items, average the two middle numbers.) Outliers barely affect the median!\n- **Mode:** The number that shows up most often: **`12`**.',
       workedExample: {
         problem: 'Find the mean and median of `4, 8, 6, 5, 3, 10`.',
         solution:
-          'Mean $= (4+8+6+5+3+10)/6 = 36/6 = 6$.\nSorted: `3, 4, 5, 6, 8, 10`. Even count ($6$), so average 3rd and 4th: $(5+6)/2 = 5.5$.',
+          '- **Mean:** $(4 + 8 + 6 + 5 + 3 + 10) / 6 = 36 / 6 = 6$.\n- **Median:** First put them in order! `3, 4, 5, 6, 8, 10`. Because there are 6 numbers (even), look at the middle two (`5` and `6`) and average them: $(5 + 6)/2 = 5.5$.',
       },
     },
     {
-      title: '2. Measuring Spread: Sample Variance ($s^2$), Std Dev ($s$), and $CV$',
+      title: '2. How Spread Out Is It? (Variance, Std Dev & CV)',
       explanation:
-        'Two servers can both average $50\\text{ ms}$, yet one might consistently give `49–51 ms` while the other bounces between `10 ms` and `90 ms`. **Variance ($s^2$)** and **Standard Deviation ($s = \\sqrt{s^2}$)** measure how far points typically sit from the mean.\n- **Step 1:** Subtract the mean from each point.\n- **Step 2:** Square each difference (so negatives don’t cancel positives) and add them up.\n- **Step 3:** Divide by **$n - 1$** (NOT $n$!) to get $s^2$, then take $\\sqrt{s^2}$ for $s$.',
+        'Knowing the average isn’t enough! Two classes can both average `50`, yet one has scores `49, 50, 51` while the other has `0, 50, 100`.\n\n**Sample Variance ($s^2$)** and **Sample Standard Deviation ($s = \\sqrt{s^2}$)** tell us how far a typical number sits from the mean:\n1. Find the mean $\\bar{x}$, then subtract $\\bar{x}$ from each number to see how far off it is.\n2. **Square** each distance (so negative and positive distances don’t cancel each other out) and add them all up.\n3. Divide by **$n - 1$** (one less than the count—not $n$!) to get **$s^2$**.\n4. Take the square root $\\sqrt{s^2}$ to get **$s$** back in the original units!',
       workedExample: {
-        problem: 'Find $s^2$, $s$, and $CV$ for `60, 40, 60, 40, 50`.',
+        problem: 'Find sample variance $s^2$, standard deviation $s$, and $CV$ for `60, 40, 60, 40, 50`.',
         solution:
-          'Mean $\\bar{x} = 50$. Deviations: `+10, -10, +10, -10, 0`. Squares sum to $100+100+100+100+0 = 400$.\nDivide by $n-1 = 4$: $s^2 = 400/4 = 100$. Take square root: $s = \\sqrt{100} = 10$.\nCoefficient of variation $CV = \\frac{s}{\\bar{x}}\\times 100\\% = \\frac{10}{50}\\times 100\\% = 20\\%$.',
+          '1. Mean $\\bar{x} = (60+40+60+40+50)/5 = 50$.\n2. Distances from 50: `+10, -10, +10, -10, 0`.\n3. Square and add: $10^2 + (-10)^2 + 10^2 + (-10)^2 + 0^2 = 100 + 100 + 100 + 100 + 0 = 400$.\n4. Divide by $n - 1 = 5 - 1 = 4$: $s^2 = 400 / 4 = 100$.\n5. Square root: $s = \\sqrt{100} = 10$.\n6. **Coefficient of Variation ($CV$)** compares spread to the average: $CV = \\frac{s}{\\bar{x}} \\times 100\\% = \\frac{10}{50} \\times 100\\% = 20\\%$.',
       },
       whyItWorks:
-        'Watch out for Python! `np.std(x)` and `np.var(x)` divide by $n$ by default (`ddof=0`). To match sample stats ($n - 1$), you must pass `ddof=1`.',
+        'Why $n - 1$ instead of $n$? A small sample tends to look slightly tighter than the full population, so dividing by $n - 1$ nudges our estimate up to stay honest. (Heads-up: Python’s `np.std(x)` divides by $n$ unless you pass `ddof=1`!)',
     },
     {
-      title: '3. Quartiles ($Q_1, Q_3$), IQR & Outlier Fences',
+      title: '3. Quartiles ($Q_1, Q_3$) & Spotting Outliers',
       explanation:
-        'Quartiles cut your sorted data into quarters:\n1. **Sort** the numbers smallest to largest.\n2. Split into a **lower half** and **upper half** (skip the exact center item if $n$ is odd).\n3. **$Q_1$** = median of lower half; **$Q_3$** = median of upper half.\n4. **$IQR = Q_3 - Q_1$** (width of the middle 50%).\n5. Anything below **$Q_1 - 1.5\\cdot IQR$** or above **$Q_3 + 1.5\\cdot IQR$** is flagged as an **outlier**!',
+        'Just like the median cuts sorted data in half, **quartiles** cut it into quarters:\n1. **Sort** the list smallest to largest.\n2. Split into a **lower half** and an **upper half** (if $n$ is odd, leave out the exact center number).\n3. **$Q_1$** is the median of the lower half; **$Q_3$** is the median of the upper half.\n4. **$IQR = Q_3 - Q_1$** measures the width of the middle 50%.\n\nTo spot weird **outliers**, build two fences $1.5\\times IQR$ past the box: anything below $Q_1 - 1.5\\cdot IQR$ or above $Q_3 + 1.5\\cdot IQR$ is an outlier!',
       workedExample: {
-        problem: 'For `10, 20, 30, 40, 50, 60, 70, 200`, find $Q_1, Q_3$, upper fence, and outliers.',
+        problem: 'For `10, 20, 30, 40, 50, 60, 70, 200`, find $Q_1$, $Q_3$, the upper fence, and any outliers.',
         solution:
-          'Lower half: `10, 20, 30, 40` $\\implies Q_1 = (20+30)/2 = 25$.\nUpper half: `50, 60, 70, 200` $\\implies Q_3 = (60+70)/2 = 65$.\n$IQR = 65 - 25 = 40$. Upper fence $= 65 + 1.5(40) = 125$. Since $200 > 125$, there is $1$ outlier!',
+          '- Lower half: `10, 20, 30, 40` $\\implies Q_1 = (20+30)/2 = 25$.\n- Upper half: `50, 60, 70, 200` $\\implies Q_3 = (60+70)/2 = 65$.\n- $IQR = 65 - 25 = 40$.\n- Upper fence $= Q_3 + 1.5\\cdot IQR = 65 + 1.5(40) = 65 + 60 = 125$.\n- Since `200` is bigger than `125`, **`200` is an outlier** (1 outlier total)!',
       },
     },
   ],

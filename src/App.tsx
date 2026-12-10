@@ -70,8 +70,12 @@ export function App() {
     const lessonDone = isSessionReviewed(sessionId) ? 1 : 0;
     const probsDone = probs.filter((p) => getProblemStatus(p.id) === 'mastered').length;
     const flagged = probs.filter((p) => getProblemStatus(p.id) === 'needs_review').length;
-    const total = 1 + probs.length;
-    const pct = total > 0 ? Math.round(((lessonDone + probsDone) / total) * 100) : 0;
+    const pct =
+      probs.length > 0
+        ? Math.round((probsDone / probs.length) * 100)
+        : lessonDone
+        ? 100
+        : 0;
     return { pct, probsDone, totalProbs: probs.length, lessonDone: lessonDone === 1, flagged };
   };
 
@@ -242,7 +246,11 @@ export function App() {
                   />
                 </div>
                 <span className="text-[10px] font-mono text-slate-500">
-                  {comp.probsDone}/{comp.totalProbs}
+                  {comp.totalProbs > 0
+                    ? `${comp.probsDone}/${comp.totalProbs}`
+                    : comp.lessonDone
+                    ? 'Done'
+                    : 'Notes'}
                 </span>
               </div>
             </button>

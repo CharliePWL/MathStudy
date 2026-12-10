@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -54,6 +54,8 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   const [showImages, setShowImages] = useState<boolean>(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [userDraft, setUserDraft] = useState<string>('');
+  const solutionContainerRef = useRef<HTMLDivElement>(null);
+  const finalAnswerRef = useRef<HTMLDivElement>(null);
 
   const session = getSessionById(problem.sessionId);
   const totalSteps = problem.steps.length;
@@ -72,6 +74,16 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   const handleRevealAll = () => {
     setRevealedSteps(totalSteps);
     setShowAllSolution(true);
+  };
+
+  const handleRevealAndScroll = () => {
+    handleRevealAll();
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const target = finalAnswerRef.current ?? solutionContainerRef.current;
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    });
   };
 
   const handleHideSolution = () => {
@@ -245,13 +257,19 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
         {showScratchpad && (
           <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3">
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Try It Yourself (draft your answer before peeking):
+              Try It Yourself (type your attempt and press <kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-mono text-slate-700">Enter</kbd> to see the answer):
             </label>
             <input
               type="text"
               value={userDraft}
               onChange={(e) => setUserDraft(e.target.value)}
-              placeholder="Write your attempt here, or grab a Hint / Help below..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleRevealAndScroll();
+                }
+              }}
+              placeholder="Write your answer here and press Enter, or grab a Hint / Help below..."
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
             />
           </div>
@@ -407,7 +425,10 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
 
         {/* Revealed Solution Steps */}
         {revealedSteps > 0 && (
-          <div className="space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
+          <div
+            ref={solutionContainerRef}
+            className="space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4"
+          >
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-700">
               <Sparkles className="h-3.5 w-3.5" />
               Step-by-Step Solution ({Math.min(revealedSteps, totalSteps)} / {totalSteps})
@@ -428,7 +449,10 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             </div>
 
             {isFullyRevealed && (
-              <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3">
+              <div
+                ref={finalAnswerRef}
+                className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3"
+              >
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">
                   Final Answer
                 </div>
