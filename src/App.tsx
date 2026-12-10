@@ -16,8 +16,9 @@ import {
 } from 'lucide-react';
 import { STUDY_PLAN } from './data/studyPlan';
 import { SESSIONS, getSessionById } from './data/sessions';
-import { ALL_IMAGE_COUNT, PRACTICE_PROBLEMS } from './data/practiceProblems';
+import { ALL_LEARNING_PROBLEMS, PRACTICE_PROBLEMS } from './data/practiceProblems';
 import { useStudyProgress } from './hooks/useStudyProgress';
+import { LessonPage } from './components/LessonPage';
 import { SessionCard } from './components/SessionCard';
 import { ProblemCard } from './components/ProblemCard';
 import { FormulaSheetView } from './components/FormulaSheetView';
@@ -26,12 +27,17 @@ import { FinalReviewView } from './components/FinalReviewView';
 import { MathText } from './components/MathText';
 import { ProblemStatus } from './types';
 
-type ActiveTab = { type: 'day'; day: number } | { type: 'formulas' };
+type ActiveTab =
+  | { type: 'lesson'; sessionId: string }
+  | { type: 'day'; day: number }
+  | { type: 'formulas' };
+
 type DaySectionFilter = 'all' | 'notes' | 'problems';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>({ type: 'day', day: 1 });
+  const [activeTab, setActiveTab] = useState<ActiveTab>({ type: 'lesson', sessionId: 's01' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showScheduleDays, setShowScheduleDays] = useState(false);
   const [sectionFilter, setSectionFilter] = useState<DaySectionFilter>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | ProblemStatus>('all');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -44,20 +50,31 @@ export function App() {
     resetAllProgress,
   } = useStudyProgress();
 
-  // Overall progress metrics
+  // Overall progress across lessons + all learning problems
   const stats = useMemo(() => {
-    const mastered = PRACTICE_PROBLEMS.filter((p) => getProblemStatus(p.id) === 'mastered').length;
-    const needsReview = PRACTICE_PROBLEMS.filter(
+    const mastered = ALL_LEARNING_PROBLEMS.filter(
+      (p) => getProblemStatus(p.id) === 'mastered'
+    ).length;
+    const needsReview = ALL_LEARNING_PROBLEMS.filter(
       (p) => getProblemStatus(p.id) === 'needs_review'
     ).length;
-    const reviewedSessions = SESSIONS.filter((s) => isSessionReviewed(s.id)).length;
-    const totalTasks = PRACTICE_PROBLEMS.length + SESSIONS.length;
-    const doneTasks = mastered + reviewedSessions;
+    const completedLessons = SESSIONS.filter((s) => isSessionReviewed(s.id)).length;
+    const totalTasks = ALL_LEARNING_PROBLEMS.length + SESSIONS.length;
+    const doneTasks = mastered + completedLessons;
     const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-    return { mastered, needsReview, reviewedSessions, pct };
+    return { mastered, needsReview, completedLessons, pct };
   }, [getProblemStatus, isSessionReviewed]);
 
-  // Helper to compute per-day completion percentage
+  const getSubjectCompletion = (sessionId: string) => {
+    const probs = ALL_LEARNING_PROBLEMS.filter((p) => p.sessionId === sessionId);
+    const lessonDone = isSessionReviewed(sessionId) ? 1 : 0;
+    const probsDone = probs.filter((p) => getProblemStatus(p.id) === 'mastered').length;
+    const flagged = probs.filter((p) => getProblemStatus(p.id) === 'needs_review').length;
+    const total = 1 + probs.length;
+    const pct = total > 0 ? Math.round(((lessonDone + probsDone) / total) * 100) : 0;
+    return { pct, probsDone, totalProbs: probs.length, lessonDone: lessonDone === 1, flagged };
+  };
+
   const getDayCompletion = (dayNum: number) => {
     const plan = STUDY_PLAN.find((d) => d.day === dayNum);
     if (!plan) return { pct: 0, label: '0%', flagged: 0 };
@@ -85,10 +102,13 @@ export function App() {
 
     return {
       pct: stats.pct,
-      label: `${stats.mastered}/${PRACTICE_PROBLEMS.length}`,
+      label: `${stats.mastered}/${ALL_LEARNING_PROBLEMS.length}`,
       flagged: stats.needsReview,
     };
   };
+
+  const currentSession =
+    activeTab.type === 'lesson' ? getSessionById(activeTab.sessionId) : undefined;
 
   const currentPlan =
     activeTab.type === 'day' ? STUDY_PLAN.find((d) => d.day === activeTab.day) : undefined;
@@ -112,6 +132,17 @@ export function App() {
     return PRACTICE_PROBLEMS.filter((p) => p.day === currentPlan.day).length;
   }, [currentPlan]);
 
+  const headerTitle = useMemo(() => {
+    if (activeTab.type === 'lesson' && currentSession) {
+      return `Subject ${currentSession.number}: ${currentSession.title}`;
+    }
+    if (activeTab.type === 'formulas') return 'Master Formula Sheet';
+    if (activeTab.type === 'day' && currentPlan) {
+      return `Day ${currentPlan.day}: ${currentPlan.title}`;
+    }
+    return 'MSE1 Math Study Guide';
+  }, [activeTab, currentSession, currentPlan]);
+
   const SidebarContent = () => (
     <div className="flex h-full flex-col bg-white">
       {/* Brand */}
@@ -121,15 +152,17 @@ export function App() {
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900 leading-tight">MSE1 Final Prep</div>
-            <div className="text-[11px] text-slate-500">12 Sessions • {ALL_IMAGE_COUNT} Exam Photos</div>
+            <div className="text-sm font-bold text-slate-900 leading-tight">MSE1 Math Course</div>
+            <div className="text-[11px] text-slate-500">
+              {SESSIONS.length} Subjects • {ALL_LEARNING_PROBLEMS.length} Practice Problems
+            </div>
           </div>
         </div>
 
         {/* Overall Progress */}
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-700">Overall Readiness</span>
+            <span className="font-medium text-slate-700">Course Progress</span>
             <span className="font-bold text-indigo-600">{stats.pct}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
@@ -140,10 +173,10 @@ export function App() {
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
             <span>
-              <strong className="text-emerald-700">{stats.mastered}</strong>/{PRACTICE_PROBLEMS.length} solved
+              <strong className="text-emerald-700">{stats.completedLessons}</strong>/{SESSIONS.length} lessons
             </span>
             <span>
-              <strong className="text-amber-700">{stats.needsReview}</strong> flagged
+              <strong className="text-indigo-700">{stats.mastered}</strong>/{ALL_LEARNING_PROBLEMS.length} solved
             </span>
           </div>
         </div>
@@ -152,24 +185,23 @@ export function App() {
       {/* Navigation List */}
       <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5">
         <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          8-Day Study Plan
+          Subjects (Start From Scratch)
         </div>
 
-        {STUDY_PLAN.map((d) => {
-          const isActive = activeTab.type === 'day' && activeTab.day === d.day;
-          const comp = getDayCompletion(d.day);
+        {SESSIONS.map((s) => {
+          const isActive = activeTab.type === 'lesson' && activeTab.sessionId === s.id;
+          const comp = getSubjectCompletion(s.id);
 
           return (
             <button
-              key={d.day}
+              key={s.id}
               type="button"
               onClick={() => {
-                setActiveTab({ type: 'day', day: d.day });
-                setSectionFilter('all');
-                setStatusFilter('all');
+                setActiveTab({ type: 'lesson', sessionId: s.id });
                 setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`w-full rounded-xl px-3 py-2.5 text-left transition cursor-pointer border ${
+              className={`w-full rounded-xl px-3 py-2 text-left transition cursor-pointer border ${
                 isActive
                   ? 'border-indigo-300 bg-indigo-50 text-indigo-950 shadow-2xs'
                   : 'border-transparent bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
@@ -178,27 +210,30 @@ export function App() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
                       isActive
                         ? 'bg-indigo-600 text-white'
-                        : d.type === 'mock'
-                        ? 'bg-rose-100 text-rose-700'
-                        : d.type === 'final'
+                        : comp.pct === 100
                         ? 'bg-emerald-100 text-emerald-700'
                         : 'bg-slate-200/80 text-slate-700'
                     }`}
                   >
-                    {d.day}
+                    {s.number}
                   </span>
-                  <span className="truncate text-xs sm:text-sm font-semibold">{d.title}</span>
+                  <span className="truncate text-xs sm:text-[13px] font-semibold">{s.title}</span>
                 </div>
-                <span className="shrink-0 text-[11px] font-mono text-slate-500">
-                  ~{d.estimatedHours}h
-                </span>
+                {comp.flagged > 0 && (
+                  <span
+                    className="rounded bg-amber-100 px-1 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200"
+                    title="Problems needing practice"
+                  >
+                    {comp.flagged}!
+                  </span>
+                )}
               </div>
 
-              <div className="mt-2 flex items-center gap-2">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+              <div className="mt-1.5 flex items-center gap-2">
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       comp.pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'
@@ -206,22 +241,17 @@ export function App() {
                     style={{ width: `${comp.pct}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-mono text-slate-500">{comp.label}</span>
-                {comp.flagged > 0 && (
-                  <span
-                    className="rounded bg-amber-100 px-1 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200"
-                    title="Needs Review items"
-                  >
-                    {comp.flagged}!
-                  </span>
-                )}
+                <span className="text-[10px] font-mono text-slate-500">
+                  {comp.probsDone}/{comp.totalProbs}
+                </span>
               </div>
             </button>
           );
         })}
 
+        {/* Practice & Reference Tools */}
         <div className="pt-3 px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          Reference Tools
+          Tools &amp; Practice Modes
         </div>
 
         <button
@@ -230,13 +260,13 @@ export function App() {
             setActiveTab({ type: 'formulas' });
             setMobileMenuOpen(false);
           }}
-          className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-left transition cursor-pointer border ${
+          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left transition cursor-pointer border ${
             activeTab.type === 'formulas'
               ? 'border-purple-300 bg-purple-50 text-purple-950'
               : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
           }`}
         >
-          <span className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+          <span className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold">
             <Sigma className="h-4 w-4 text-purple-600" />
             Master Formula Sheet
           </span>
@@ -244,6 +274,91 @@ export function App() {
             All
           </span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab({ type: 'day', day: 8 });
+            setMobileMenuOpen(false);
+          }}
+          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left transition cursor-pointer border ${
+            activeTab.type === 'day' && activeTab.day === 8
+              ? 'border-amber-300 bg-amber-50 text-amber-950'
+              : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+          }`}
+        >
+          <span className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold">
+            <AlertCircle className="h-4 w-4 text-amber-600" />
+            Practice Queue &amp; Cheat Sheet
+          </span>
+          {stats.needsReview > 0 && (
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200">
+              {stats.needsReview}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab({ type: 'day', day: 7 });
+            setMobileMenuOpen(false);
+          }}
+          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left transition cursor-pointer border ${
+            activeTab.type === 'day' && activeTab.day === 7
+              ? 'border-rose-300 bg-rose-50 text-rose-950'
+              : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+          }`}
+        >
+          <span className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold">
+            <Flame className="h-4 w-4 text-rose-600" />
+            Mixed Practice Exam (4h)
+          </span>
+        </button>
+
+        {/* Optional 8-Day Study Schedule */}
+        <button
+          type="button"
+          onClick={() => setShowScheduleDays((v) => !v)}
+          className="w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <Calendar className="h-3.5 w-3.5" />
+            8-Day Cram Schedule
+          </span>
+          <span>{showScheduleDays ? '−' : '+'}</span>
+        </button>
+
+        {showScheduleDays && (
+          <div className="space-y-1 pl-2">
+            {STUDY_PLAN.map((d) => {
+              const isActive = activeTab.type === 'day' && activeTab.day === d.day;
+              const comp = getDayCompletion(d.day);
+              return (
+                <button
+                  key={d.day}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab({ type: 'day', day: d.day });
+                    setSectionFilter('all');
+                    setStatusFilter('all');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition cursor-pointer border ${
+                    isActive
+                      ? 'border-indigo-300 bg-indigo-50 text-indigo-900 font-semibold'
+                      : 'border-transparent text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className="truncate">
+                    Day {d.day}: {d.title}
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-500 ml-2">{comp.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </nav>
 
       {/* Footer Reset */}
@@ -327,9 +442,7 @@ export function App() {
             </button>
             <div className="truncate">
               <div className="truncate text-sm sm:text-base font-bold text-slate-900">
-                {activeTab.type === 'formulas'
-                  ? 'Master Formula Sheet'
-                  : `Day ${currentPlan?.day}: ${currentPlan?.title}`}
+                {headerTitle}
               </div>
             </div>
           </div>
@@ -342,21 +455,23 @@ export function App() {
                 className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-2.5 py-1.5 text-xs font-semibold text-amber-800 border border-amber-300 hover:bg-amber-200/70 cursor-pointer"
               >
                 <AlertCircle className="h-3.5 w-3.5" />
-                Review Queue ({stats.needsReview})
+                Need Practice ({stats.needsReview})
               </button>
             )}
             <button
               type="button"
               onClick={() =>
                 setActiveTab((prev) =>
-                  prev.type === 'formulas' ? { type: 'day', day: 1 } : { type: 'formulas' }
+                  prev.type === 'formulas'
+                    ? { type: 'lesson', sessionId: 's01' }
+                    : { type: 'formulas' }
                 )
               }
               className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer"
             >
               <Sigma className="h-3.5 w-3.5 text-purple-600" />
               <span className="hidden sm:inline">
-                {activeTab.type === 'formulas' ? 'Back to Study Plan' : 'Formula Sheet'}
+                {activeTab.type === 'formulas' ? 'Back to Lessons' : 'Formula Sheet'}
               </span>
             </button>
           </div>
@@ -364,6 +479,17 @@ export function App() {
 
         {/* Page Content */}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          {activeTab.type === 'lesson' && currentSession && (
+            <LessonPage
+              session={currentSession}
+              isLessonCompleted={isSessionReviewed(currentSession.id)}
+              onToggleLessonCompleted={toggleSessionReviewed}
+              getProblemStatus={getProblemStatus}
+              setProblemStatus={setProblemStatus}
+              onSelectSession={(sessionId) => setActiveTab({ type: 'lesson', sessionId })}
+            />
+          )}
+
           {activeTab.type === 'formulas' && <FormulaSheetView />}
 
           {activeTab.type === 'day' && currentPlan?.type === 'mock' && (
@@ -397,7 +523,7 @@ export function App() {
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 border border-slate-200">
                         <Layers className="h-3.5 w-3.5 text-emerald-600" />
-                        {daySessions.length} Sessions • {totalDayProblems} Exam Problems
+                        {daySessions.length} Sessions • {totalDayProblems} Problems
                       </span>
                     </div>
                     <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
@@ -406,7 +532,6 @@ export function App() {
                     <p className="text-sm text-slate-600">{currentPlan.subtitle}</p>
                   </div>
 
-                  {/* Quick completion badge */}
                   {(() => {
                     const comp = getDayCompletion(currentPlan.day);
                     return (
@@ -485,16 +610,16 @@ export function App() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
                       <Flame className="h-5 w-5 text-amber-500" />
-                      Day {currentPlan.day} Practice Exam Problems ({totalDayProblems})
+                      Day {currentPlan.day} Practice Problems ({totalDayProblems})
                     </h2>
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       {(
                         [
                           ['all', 'All'],
-                          ['unseen', 'Unseen'],
-                          ['needs_review', 'Needs Review'],
-                          ['mastered', 'Mastered'],
+                          ['unseen', 'Not Tried'],
+                          ['needs_review', 'Need Practice'],
+                          ['mastered', 'Got It!'],
                         ] as ['all' | ProblemStatus, string][]
                       ).map(([st, label]) => (
                         <button

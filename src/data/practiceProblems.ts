@@ -1,11 +1,30 @@
 import { PRACTICE_PROBLEMS_PART_1 } from './practiceProblemsPart1';
 import { PRACTICE_PROBLEMS_PART_2 } from './practiceProblemsPart2';
+import { WARMUP_PROBLEMS } from './warmupProblems';
+import { PROBLEM_SUPPORT } from './problemSupport';
 import { PracticeProblem } from '../types';
 
-export const PRACTICE_PROBLEMS: PracticeProblem[] = [
+function attachSupport(list: PracticeProblem[]): PracticeProblem[] {
+  return list.map((p) => {
+    const support = PROBLEM_SUPPORT[p.id];
+    return {
+      ...p,
+      hints: support?.hints ?? [],
+      helpText: support?.helpText ?? '',
+    };
+  });
+}
+
+export const PRACTICE_PROBLEMS: PracticeProblem[] = attachSupport([
   ...PRACTICE_PROBLEMS_PART_1,
   ...PRACTICE_PROBLEMS_PART_2,
-];
+]);
+
+export const ALL_LEARNING_PROBLEMS: PracticeProblem[] = attachSupport([
+  ...WARMUP_PROBLEMS,
+  ...PRACTICE_PROBLEMS_PART_1,
+  ...PRACTICE_PROBLEMS_PART_2,
+]);
 
 export const HARD_PROBLEM_IDS: string[] = PRACTICE_PROBLEMS.filter(
   (p) => p.difficulty === 'Hard' || p.difficulty === 'Medium'

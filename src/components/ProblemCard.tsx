@@ -6,7 +6,9 @@ import {
   Circle,
   Eye,
   EyeOff,
+  HelpCircle,
   Image as ImageIcon,
+  Lightbulb,
   Maximize2,
   RotateCcw,
   Sparkles,
@@ -30,21 +32,31 @@ const DIFFICULTY_STYLES: Record<PracticeProblem['difficulty'], string> = {
   Hard: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 
+const DIFFICULTY_LABELS: Record<PracticeProblem['difficulty'], string> = {
+  Core: 'Beginner',
+  Medium: 'Intermediate',
+  Hard: 'Challenge',
+};
+
 export const ProblemCard: React.FC<ProblemCardProps> = ({
   problem,
   status,
   onStatusChange,
-  showScratchpad = false,
+  showScratchpad = true,
   indexLabel,
 }) => {
   const [revealedSteps, setRevealedSteps] = useState<number>(0);
   const [showAllSolution, setShowAllSolution] = useState<boolean>(false);
+  const [revealedHints, setRevealedHints] = useState<number>(0);
+  const [showHelp, setShowHelp] = useState<boolean>(false);
   const [showImages, setShowImages] = useState<boolean>(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [userDraft, setUserDraft] = useState<string>('');
 
   const session = getSessionById(problem.sessionId);
   const totalSteps = problem.steps.length;
+  const hints = problem.hints ?? [];
+  const totalHints = hints.length;
   const isFullyRevealed = showAllSolution || revealedSteps >= totalSteps;
 
   const handleRevealNext = () => {
@@ -63,6 +75,12 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   const handleHideSolution = () => {
     setRevealedSteps(0);
     setShowAllSolution(false);
+  };
+
+  const handleNextHint = () => {
+    if (revealedHints < totalHints) {
+      setRevealedHints((prev) => prev + 1);
+    }
   };
 
   return (
@@ -85,7 +103,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
               </span>
             )}
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-mono text-slate-700 border border-slate-200">
-              Exam {problem.examQuestionNumber}
+              {problem.examQuestionNumber}
             </span>
             {session && (
               <span className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 border border-sky-200">
@@ -95,7 +113,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             <span
               className={`rounded-md px-2 py-0.5 text-xs font-semibold border ${DIFFICULTY_STYLES[problem.difficulty]}`}
             >
-              {problem.difficulty}
+              {DIFFICULTY_LABELS[problem.difficulty]}
             </span>
           </div>
           <h3 className="text-base sm:text-lg font-semibold text-slate-900">{problem.title}</h3>
@@ -113,12 +131,12 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             }`}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Mastered
+            Got It!
           </button>
           <button
             type="button"
             onClick={() => onStatusChange(problem.id, 'needs_review')}
-            title="Adds this problem to your Day 7–8 review queue"
+            title="Marks this problem for extra practice"
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer border ${
               status === 'needs_review'
                 ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
@@ -126,7 +144,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             }`}
           >
             <AlertCircle className="h-3.5 w-3.5" />
-            Needs Review
+            Need Practice
           </button>
           <button
             type="button"
@@ -138,7 +156,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             }`}
           >
             <Circle className="h-3.5 w-3.5" />
-            Unseen
+            Not Tried
           </button>
         </div>
       </div>
@@ -149,93 +167,124 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
           <MathText text={problem.prompt} />
         </div>
 
-        {/* WiseFlow Format Hint + Image Toggle Row */}
+        {/* Format Hint + Original Photos (only when images exist) */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-3.5 py-2.5 border border-slate-200">
           <div className="text-xs text-slate-600">
-            <span className="font-semibold text-indigo-700">WiseFlow Format:</span>{' '}
+            <span className="font-semibold text-indigo-700">Answer Format:</span>{' '}
             {problem.wiseFlowFormatHint}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowImages((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
-          >
-            <ImageIcon className="h-3.5 w-3.5 text-sky-600" />
-            {showImages ? 'Hide' : 'View'} Original Photo{problem.images.length > 1 ? 's' : ''} (
-            {problem.images.length})
-          </button>
+          {problem.images.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowImages((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+            >
+              <ImageIcon className="h-3.5 w-3.5 text-sky-600" />
+              {showImages ? 'Hide' : 'View'} Original Photo{problem.images.length > 1 ? 's' : ''} (
+              {problem.images.length})
+            </button>
+          )}
         </div>
 
         {/* Thumbnails or Expanded Photos */}
-        {!showImages ? (
-          <div className="flex flex-wrap items-center gap-2">
-            {problem.images.map((img, idx) => (
-              <button
-                key={img.filename}
-                type="button"
-                onClick={() => setLightboxIdx(idx)}
-                className="group relative flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-1.5 pr-3 hover:border-indigo-400 hover:bg-indigo-50/40 transition cursor-pointer"
-              >
-                <img
-                  src={`${import.meta.env.BASE_URL}practice-images/${img.filename}`}
-                  alt={img.label}
-                  loading="lazy"
-                  className="h-10 w-14 rounded object-cover opacity-90 group-hover:opacity-100 border border-slate-200"
-                />
-                <span className="text-xs text-slate-600 group-hover:text-indigo-700">
-                  {img.label}
-                </span>
-                <Maximize2 className="h-3 w-3 text-slate-400 group-hover:text-indigo-600" />
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {problem.images.map((img, idx) => (
-              <div
-                key={img.filename}
-                className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
-              >
-                <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700">
-                  <span className="font-medium">{img.label}</span>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIdx(idx)}
-                    className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-500 cursor-pointer font-medium"
-                  >
-                    <Maximize2 className="h-3 w-3" /> Zoom
-                  </button>
-                </div>
-                <img
-                  src={`${import.meta.env.BASE_URL}practice-images/${img.filename}`}
-                  alt={img.label}
+        {problem.images.length > 0 &&
+          (!showImages ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {problem.images.map((img, idx) => (
+                <button
+                  key={img.filename}
+                  type="button"
                   onClick={() => setLightboxIdx(idx)}
-                  className="w-full max-h-80 object-contain bg-slate-950 cursor-zoom-in"
-                />
-              </div>
-            ))}
-          </div>
-        )}
+                  className="group relative flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-1.5 pr-3 hover:border-indigo-400 hover:bg-indigo-50/40 transition cursor-pointer"
+                >
+                  <img
+                    src={`${import.meta.env.BASE_URL}practice-images/${img.filename}`}
+                    alt={img.label}
+                    loading="lazy"
+                    className="h-10 w-14 rounded object-cover opacity-90 group-hover:opacity-100 border border-slate-200"
+                  />
+                  <span className="text-xs text-slate-600 group-hover:text-indigo-700">
+                    {img.label}
+                  </span>
+                  <Maximize2 className="h-3 w-3 text-slate-400 group-hover:text-indigo-600" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {problem.images.map((img, idx) => (
+                <div
+                  key={img.filename}
+                  className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700">
+                    <span className="font-medium">{img.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIdx(idx)}
+                      className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-500 cursor-pointer font-medium"
+                    >
+                      <Maximize2 className="h-3 w-3" /> Zoom
+                    </button>
+                  </div>
+                  <img
+                    src={`${import.meta.env.BASE_URL}practice-images/${img.filename}`}
+                    alt={img.label}
+                    onClick={() => setLightboxIdx(idx)}
+                    className="w-full max-h-80 object-contain bg-slate-950 cursor-zoom-in"
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
 
-        {/* Optional Mock Exam Scratchpad */}
+        {/* Scratchpad / Try It Box */}
         {showScratchpad && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
-              Your WiseFlow Draft Answer (self-check before revealing):
+          <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3">
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+              Try It Yourself (draft your answer before peeking):
             </label>
             <input
               type="text"
               value={userDraft}
               onChange={(e) => setUserDraft(e.target.value)}
-              placeholder="Type your answer (use dot '.' for decimals, no pre-printed minus signs)..."
+              placeholder="Write your attempt here, or grab a Hint / Help below..."
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
             />
           </div>
         )}
 
-        {/* Active Recall Solution Controls */}
+        {/* Hints, Help & Solution Controls */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
+          {totalHints > 0 && revealedHints < totalHints && (
+            <button
+              type="button"
+              onClick={handleNextHint}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer"
+            >
+              <Lightbulb className="h-4 w-4 text-amber-600" />
+              {revealedHints === 0
+                ? `Hint (1/${totalHints})`
+                : `Next Hint (${revealedHints + 1}/${totalHints})`}
+            </button>
+          )}
+
+          {problem.helpText && (
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                showHelp
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
+              }`}
+            >
+              <HelpCircle className="h-4 w-4" />
+              {showHelp ? 'Hide Help' : 'Help: How Do I Start?'}
+            </button>
+          )}
+
           {!isFullyRevealed && (
             <button
               type="button"
@@ -256,28 +305,62 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
             >
               <Eye className="h-4 w-4 text-emerald-600" />
-              Reveal Full Solution
+              Show Full Solution
             </button>
           )}
 
-          {(revealedSteps > 0 || showAllSolution) && (
+          {(revealedSteps > 0 || showAllSolution || revealedHints > 0) && (
             <button
               type="button"
-              onClick={handleHideSolution}
+              onClick={() => {
+                handleHideSolution();
+                setRevealedHints(0);
+                setShowHelp(false);
+              }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 border border-slate-200 hover:text-slate-900 transition cursor-pointer"
             >
               {isFullyRevealed ? (
                 <>
-                  <RotateCcw className="h-3.5 w-3.5" /> Reset Active Recall
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset
                 </>
               ) : (
                 <>
-                  <EyeOff className="h-3.5 w-3.5" /> Hide Steps
+                  <EyeOff className="h-3.5 w-3.5" /> Clear Hints/Steps
                 </>
               )}
             </button>
           )}
         </div>
+
+        {/* Help Panel */}
+        {showHelp && problem.helpText && (
+          <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 text-sm text-slate-800">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-800 mb-1.5">
+              <HelpCircle className="h-4 w-4 text-sky-600" />
+              How to Approach This Problem
+            </div>
+            <MathText text={problem.helpText} />
+          </div>
+        )}
+
+        {/* Revealed Hints */}
+        {revealedHints > 0 && (
+          <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
+              <Lightbulb className="h-4 w-4 text-amber-600" />
+              Hints ({revealedHints}/{totalHints})
+            </div>
+            {hints.slice(0, revealedHints).map((hint, idx) => (
+              <div
+                key={idx}
+                className="rounded-lg border border-amber-200/80 bg-white px-3.5 py-2.5 text-sm text-slate-800"
+              >
+                <span className="font-semibold text-amber-700">Hint {idx + 1}: </span>
+                <MathText text={hint} className="inline" />
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Revealed Solution Steps */}
         {revealedSteps > 0 && (
@@ -315,8 +398,8 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
         )}
       </div>
 
-      {/* Lightbox Modal for Full-Screen Photo Verification */}
-      {lightboxIdx !== null && (
+      {/* Lightbox Modal */}
+      {lightboxIdx !== null && problem.images[lightboxIdx] && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs"
           onClick={() => setLightboxIdx(null)}

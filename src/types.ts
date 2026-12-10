@@ -16,6 +16,16 @@ export interface ConceptBlock {
   content: string;
 }
 
+export interface WalkthroughStep {
+  title: string;
+  explanation: string;
+  workedExample?: {
+    problem: string;
+    solution: string;
+  };
+  whyItWorks?: string;
+}
+
 export interface SessionData {
   id: string;
   number: string;
@@ -30,6 +40,7 @@ export interface SessionData {
   theorems: ConceptBlock[];
   formulas: FormulaItem[];
   pitfalls: string[];
+  walkthrough?: WalkthroughStep[];
 }
 
 export interface PracticeImageRef {
@@ -55,6 +66,8 @@ export interface PracticeProblem {
   finalAnswer: string;
   steps: SolutionStep[];
   tags: string[];
+  hints?: string[];
+  helpText?: string;
 }
 
 export interface StudyDay {

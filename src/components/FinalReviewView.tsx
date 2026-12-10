@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { PRACTICE_PROBLEMS } from '../data/practiceProblems';
+import { ALL_LEARNING_PROBLEMS } from '../data/practiceProblems';
 import { ALL_FORMULAS, getSessionById } from '../data/sessions';
 import { ProblemStatus } from '../types';
 import { KatexBlock } from './MathText';
@@ -23,11 +23,11 @@ export const FinalReviewView: React.FC<FinalReviewViewProps> = ({
   getProblemStatus,
   setProblemStatus,
 }) => {
-  const reviewQueue = PRACTICE_PROBLEMS.filter(
+  const reviewQueue = ALL_LEARNING_PROBLEMS.filter(
     (p) => getProblemStatus(p.id) === 'needs_review'
   );
   const highYieldFormulas = ALL_FORMULAS.filter((f) => f.highYield);
-  const masteredCount = PRACTICE_PROBLEMS.filter(
+  const masteredCount = ALL_LEARNING_PROBLEMS.filter(
     (p) => getProblemStatus(p.id) === 'mastered'
   ).length;
 
@@ -54,7 +54,7 @@ export const FinalReviewView: React.FC<FinalReviewViewProps> = ({
             <div className="text-2xl font-bold text-slate-900">
               {masteredCount}{' '}
               <span className="text-sm font-normal text-slate-500">
-                / {PRACTICE_PROBLEMS.length} mastered
+                / {ALL_LEARNING_PROBLEMS.length} mastered
               </span>
             </div>
             <div className="text-xs text-amber-700 font-medium mt-0.5">
