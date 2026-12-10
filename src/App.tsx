@@ -140,7 +140,7 @@ export function App() {
     if (activeTab.type === 'day' && currentPlan) {
       return `Day ${currentPlan.day}: ${currentPlan.title}`;
     }
-    return 'MSE1 Math Study Guide';
+    return "Charlie's Math Site";
   }, [activeTab, currentSession, currentPlan]);
 
   const SidebarContent = () => (
@@ -152,7 +152,7 @@ export function App() {
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900 leading-tight">MSE1 Math Course</div>
+            <div className="text-sm font-bold text-slate-900 leading-tight">Charlie's Math Site</div>
             <div className="text-[11px] text-slate-500">
               {SESSIONS.length} Subjects • {ALL_LEARNING_PROBLEMS.length} Practice Problems
             </div>
