@@ -2,6 +2,11 @@ export type ProblemStatus = 'unseen' | 'mastered' | 'needs_review';
 
 export type Difficulty = 'Core' | 'Medium' | 'Hard';
 
+export interface KhanLink {
+  title: string;
+  url: string;
+}
+
 export interface FormulaItem {
   id: string;
   sessionId: string;
@@ -41,6 +46,7 @@ export interface SessionData {
   formulas: FormulaItem[];
   pitfalls: string[];
   walkthrough?: WalkthroughStep[];
+  khanLinks?: KhanLink[];
 }
 
 export interface PracticeImageRef {
@@ -68,6 +74,7 @@ export interface PracticeProblem {
   tags: string[];
   hints?: string[];
   helpText?: string;
+  khanLinks?: KhanLink[];
 }
 
 export interface StudyDay {

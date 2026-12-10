@@ -4,12 +4,14 @@ import {
   CheckCircle2,
   ChevronRight,
   Circle,
+  ExternalLink,
   Eye,
   EyeOff,
   HelpCircle,
   Image as ImageIcon,
   Lightbulb,
   Maximize2,
+  PlayCircle,
   RotateCcw,
   Sparkles,
   X,
@@ -255,6 +257,27 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
           </div>
         )}
 
+        {problem.khanLinks && problem.khanLinks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mr-1">
+              <PlayCircle className="h-3.5 w-3.5 text-emerald-600" />
+              Khan Academy:
+            </span>
+            {problem.khanLinks.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 transition"
+              >
+                <span>Watch: {link.title}</span>
+                <ExternalLink className="h-3 w-3 text-emerald-600 shrink-0" />
+              </a>
+            ))}
+          </div>
+        )}
+
         {/* Hints, Help & Solution Controls */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {totalHints > 0 && revealedHints < totalHints && (
@@ -340,6 +363,26 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
               How to Approach This Problem
             </div>
             <MathText text={problem.helpText} />
+            {problem.khanLinks && problem.khanLinks.length > 0 && (
+              <div className="mt-3 pt-2.5 border-t border-sky-200/80 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-sky-900">
+                  Watch step-by-step on Khan Academy:
+                </span>
+                {problem.khanLinks.map((link) => (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2.5 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 transition"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <span>{link.title}</span>
+                    <ExternalLink className="h-3 w-3 text-emerald-600 shrink-0" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

@@ -2,6 +2,7 @@ import { PRACTICE_PROBLEMS_PART_1 } from './practiceProblemsPart1';
 import { PRACTICE_PROBLEMS_PART_2 } from './practiceProblemsPart2';
 import { WARMUP_PROBLEMS } from './warmupProblems';
 import { PROBLEM_SUPPORT } from './problemSupport';
+import { PROBLEM_KHAN_LINKS } from './khanAcademyLinks';
 import { PracticeProblem } from '../types';
 
 function attachSupport(list: PracticeProblem[]): PracticeProblem[] {
@@ -11,6 +12,7 @@ function attachSupport(list: PracticeProblem[]): PracticeProblem[] {
       ...p,
       hints: support?.hints ?? [],
       helpText: support?.helpText ?? '',
+      khanLinks: PROBLEM_KHAN_LINKS[p.id] ?? [],
     };
   });
 }

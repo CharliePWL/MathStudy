@@ -10,6 +10,7 @@ import {
   Compass,
   ExternalLink,
   Lightbulb,
+  PlayCircle,
   Sigma,
   Sparkles,
 } from 'lucide-react';
@@ -107,6 +108,31 @@ export const LessonPage: React.FC<LessonPageProps> = ({
             <MathText text={session.overview} />
           </div>
         </div>
+
+        {/* Khan Academy Video Lessons */}
+        {session.khanLinks && session.khanLinks.length > 0 && (
+          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2.5">
+              <PlayCircle className="h-4 w-4 text-emerald-600" />
+              Khan Academy Video Lessons for This Subject
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {session.khanLinks.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-emerald-900 shadow-xs hover:bg-emerald-100/70 hover:border-emerald-300 transition"
+                >
+                  <PlayCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span>{link.title}</span>
+                  <ExternalLink className="h-3 w-3 text-emerald-500 shrink-0" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Part 1: Step-by-Step Guided Walkthrough */}
