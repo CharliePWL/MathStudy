@@ -11,7 +11,7 @@ const KA = {
   },
   logIntro: {
     title: 'Intro to logarithms',
-    url: 'https://www.khanacademy.org/math/precalculus/x9e81a4f98359efdf:exp-log/x9e81a4f98359efdf:logarithms/a/logarithms-intro',
+    url: 'https://www.khanacademy.org/math/algebra2/x2ec2f6f830c9fb89:logs/x2ec2f6f830c9fb89:log-intro/v/logarithms',
   },
   logUnit: {
     title: 'Logarithms unit (equations & graphs)',
