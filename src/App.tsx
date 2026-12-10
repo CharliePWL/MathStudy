@@ -326,9 +326,6 @@ export function App() {
               <Menu className="h-4 w-4" />
             </button>
             <div className="truncate">
-              <div className="text-xs font-semibold text-indigo-600">
-                VIA MSE1 • Beginner-Friendly Final Prep
-              </div>
               <div className="truncate text-sm sm:text-base font-bold text-slate-900">
                 {activeTab.type === 'formulas'
                   ? 'Master Formula Sheet'
