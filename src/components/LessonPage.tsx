@@ -18,6 +18,7 @@ import { ALL_LEARNING_PROBLEMS } from '../data/practiceProblems';
 import { SESSIONS } from '../data/sessions';
 import { ProblemStatus, SessionData } from '../types';
 import { KatexBlock, MathText } from './MathText';
+import { LinearAlgebraMatrixGuide } from './LinearAlgebraMatrixGuide';
 import { ProblemCard } from './ProblemCard';
 
 interface LessonPageProps {
@@ -134,6 +135,9 @@ export const LessonPage: React.FC<LessonPageProps> = ({
           </div>
         )}
       </div>
+
+      {/* Linear Algebra Visual Quick Guide */}
+      {session.id === 's07' && <LinearAlgebraMatrixGuide />}
 
       {/* Part 1: Step-by-Step Guided Walkthrough */}
       <section className="space-y-4">
