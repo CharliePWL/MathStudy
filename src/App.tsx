@@ -625,9 +625,10 @@ export function App() {
                       {(
                         [
                           ['all', 'All'],
-                          ['unseen', 'Not Tried'],
-                          ['needs_review', 'Need Practice'],
                           ['mastered', 'Got It!'],
+                          ['almost_there', 'Almost There'],
+                          ['needs_review', 'Need Practice'],
+                          ['unseen', 'Not Tried'],
                         ] as ['all' | ProblemStatus, string][]
                       ).map(([st, label]) => (
                         <button

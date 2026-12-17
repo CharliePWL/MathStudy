@@ -14,6 +14,7 @@ import {
   PlayCircle,
   RotateCcw,
   Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { PracticeProblem, ProblemStatus } from '../types';
@@ -102,6 +103,8 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
       className={`rounded-xl border bg-white shadow-xs transition-colors ${
         status === 'mastered'
           ? 'border-emerald-300 ring-1 ring-emerald-100'
+          : status === 'almost_there'
+          ? 'border-sky-300 ring-1 ring-sky-100'
           : status === 'needs_review'
           ? 'border-amber-300 ring-1 ring-amber-100'
           : 'border-slate-200'
@@ -146,6 +149,18 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             Got It!
+          </button>
+          <button
+            type="button"
+            onClick={() => onStatusChange(problem.id, 'almost_there')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer border ${
+              status === 'almost_there'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-2xs'
+                : 'bg-white text-slate-600 border-slate-300 hover:border-sky-500 hover:text-sky-700'
+            }`}
+          >
+            <TrendingUp className="h-3.5 w-3.5" />
+            Almost There
           </button>
           <button
             type="button"

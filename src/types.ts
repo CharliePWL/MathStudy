@@ -1,4 +1,4 @@
-export type ProblemStatus = 'unseen' | 'mastered' | 'needs_review';
+export type ProblemStatus = 'unseen' | 'mastered' | 'almost_there' | 'needs_review';
 
 export type Difficulty = 'Core' | 'Medium' | 'Hard';
 
