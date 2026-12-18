@@ -2,6 +2,17 @@ export type ProblemStatus = 'unseen' | 'mastered' | 'almost_there' | 'needs_revi
 
 export type Difficulty = 'Core' | 'Medium' | 'Hard';
 
+export type VisualDiagramId =
+  | 'q02-log-graph'
+  | 'q12-nested-venn'
+  | 'q13-three-venn'
+  | 'wt-function-machine'
+  | 'wt-set-ops'
+  | 'wt-tree-probability'
+  | 'wt-outliers-numberline'
+  | 'wt-derivative-tangent'
+  | 'wt-gradient-hill';
+
 export interface KhanLink {
   title: string;
   url: string;
@@ -24,6 +35,7 @@ export interface ConceptBlock {
 export interface WalkthroughStep {
   title: string;
   explanation: string;
+  visual?: VisualDiagramId;
   workedExample?: {
     problem: string;
     solution: string;
@@ -67,6 +79,7 @@ export interface PracticeProblem {
   title: string;
   difficulty: Difficulty;
   images: PracticeImageRef[];
+  visual?: VisualDiagramId;
   prompt: string;
   wiseFlowFormatHint: string;
   finalAnswer: string;

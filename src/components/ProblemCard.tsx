@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { PracticeProblem, ProblemStatus } from '../types';
 import { MathText } from './MathText';
+import { VisualDiagram } from './VisualDiagram';
 import { getSessionById } from '../data/sessions';
 
 interface ProblemCardProps {
@@ -194,6 +195,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
       <div className="p-4 sm:p-5 space-y-4">
         <div className="text-sm sm:text-[15px] text-slate-800">
           <MathText text={problem.prompt} />
+          {problem.visual && <VisualDiagram id={problem.visual} />}
         </div>
 
         {/* Format Hint + Original Photos (only when images exist) */}

@@ -67,14 +67,14 @@ export const WARMUP_PROBLEMS: PracticeProblem[] = [
     finalAnswer: '$0.2687$ (exact $\\frac{18}{67}$)',
     steps: [
       {
-        title: 'Compute total probability of testing positive $P(+)$',
+        title: 'Picture 1,000 real people (so Bayes makes instant common sense!)',
         content:
-          'Split into sick ($0.02$) and healthy ($1 - 0.02 = 0.98$):\n$$P(+) = P(+ \\mid D)P(D) + P(+ \\mid D^c)P(D^c) = (0.90)(0.02) + (0.05)(0.98) = 0.018 + 0.049 = 0.067$$',
+          'Imagine testing **1,000 people**:\n- $2\\%$ actually have the condition: $0.02 \\times 1000 = 20$ sick people.\n  - Test catches $90\\%$ of them: $0.90 \\times 20 =$ **18 true positives**.\n- The other $98\\%$ are healthy: $0.98 \\times 1000 = 980$ healthy people.\n  - Test gives $5\\%$ false alarms: $0.05 \\times 980 =$ **49 false positives**.\n- Out of $18 + 49 =$ **67 positive tests** in total, ONLY **18** are actually sick: $\\frac{18}{67} \\approx 0.2687$!',
       },
       {
-        title: "Apply Bayes' Theorem",
+        title: 'Check the exact same numbers with Bayes’ Theorem formula',
         content:
-          '$$P(D \\mid +) = \\frac{P(+ \\mid D)P(D)}{P(+)} = \\frac{0.018}{0.067} = \\frac{18}{67} \\approx 0.268657 \\approx 0.2687$$ *(Notice how even with a 90% accurate test, a rare disease means most positives are false alarms!)*',
+          '$$P(+) = (0.90)(0.02) + (0.05)(0.98) = 0.018 + 0.049 = 0.067$$\n$$P(D \\mid +) = \\frac{P(+ \\mid D)P(D)}{P(+)} = \\frac{0.018}{0.067} = \\frac{18}{67} \\approx 0.2687$$',
       },
     ],
     tags: ['bayes', 'medical-testing', 'warmup'],

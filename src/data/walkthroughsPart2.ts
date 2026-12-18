@@ -94,7 +94,7 @@ export const WALKTHROUGHS_PART_2: Record<string, WalkthroughStep[]> = {
     {
       title: '3. Reading NumPy Matrix Code on Paper',
       explanation:
-        'Because Python isn’t allowed during the exam, you’ll see small NumPy snippets and be asked what they output. Only **three Python rules** to keep straight:\n1. **Counting starts at `0`, NOT `1`!** So `M[0, 0]` is Row 1 Col 1, and `M[1, 2]` is Row 2 Col 3.\n2. A colon `:` means *"give me everything along this direction"* (`M[:, 0]` = every row, Column 0).\n3. `M.T` means transpose, and `@` means matrix multiplication.',
+        'Because Python isn’t allowed during the exam, you’ll see small NumPy snippets and be asked what they output. Think of a $3\\times 3$ matrix like an apartment grid numbered from **`0`** instead of `1`:\n\n| | **Col 0** | **Col 1** | **Col 2** |\n|---|---|---|---|\n| **Row 0** | `M[0, 0]` | `M[0, 1]` | `M[0, 2]` |\n| **Row 1** | `M[1, 0]` | `M[1, 1]` | `M[1, 2]` |\n| **Row 2** | `M[2, 0]` | `M[2, 1]` | `M[2, 2]` |\n\nOnly three Python rules to remember:\n1. **Counting starts at `0`, NOT `1`!**\n2. A colon `:` means *"give me every entry in this row/column"* (`M[:, 0]` = all rows, Column `0`).\n3. `M.T` flips row and column (`M.T[r, c] = M[c, r]`), and `@` is matrix multiplication.',
       workedExample: {
         problem: 'If `M = np.array([[2, 7, 1], [5, 3, 8]])`, what are `M[1, 0]` and `M.T[2, 1]`?',
         solution:
@@ -108,6 +108,7 @@ export const WALKTHROUGHS_PART_2: Record<string, WalkthroughStep[]> = {
       title: '1. What Is a Derivative? (Instant Slope / Speedometer)',
       explanation:
         'On a straight line like $y = 3x + 1$, the slope is always `3` no matter where you stand. But on a curve like $y = x^2$, the hill gets steeper and steeper as you walk right!\n\nThe **derivative $f\'(x)$** is simply a formula that tells you the **exact slope (steepness)** of the curve at any single point $x$—just like a car’s speedometer tells you how fast your position is changing *right at this instant*.',
+      visual: 'wt-derivative-tangent',
       workedExample: {
         problem: 'If a car’s distance after $t$ seconds is $s(t) = 5t^2 + 2t$, what is its speed $s\'(t)$ at $t = 3$ seconds?',
         solution:
@@ -137,7 +138,7 @@ export const WALKTHROUGHS_PART_2: Record<string, WalkthroughStep[]> = {
     {
       title: '4. Chain Rule, $e^x$, and $\\ln x$ (Peeling an Onion)',
       explanation:
-        'What when one function is tucked **inside** another, like $e^{2x}$ or $\\ln(x^2 + 1)$? Think of peeling an onion from the outside in (**Chain Rule**):\n1. Differentiate the **outside** shell (leave the inside completely alone for a moment!).\n2. Multiply by the derivative of the **inside**.\n\nTwo must-know building blocks:\n- $(e^x)\' = e^x$, so $(e^{\\text{inside}})\' = e^{\\text{inside}} \\cdot (\\text{inside})\'$.\n- $(\\ln x)\' = \\frac{1}{x}$, so $(\\ln(\\text{inside}))\' = \\frac{(\\text{inside})\'}{\\text{inside}}$.',
+        'What when one function is tucked **inside** another, like $e^{2x}$ or $\\ln(x^2 + 1)$? Think of peeling an onion from the outside in (**Chain Rule**): take the derivative of the **outside** (keeping the inside untouched), then multiply by the derivative of the **inside**.\n\n| Function | Derivative | Quick Mental Shortcut |\n|---|---|---|\n| Constant $c$ | $0$ | Flat line has slope 0 |\n| $x^n$ | $n\\,x^{n-1}$ | Bring power down, subtract 1 |\n| $e^{\\text{inside}}$ | $e^{\\text{inside}}\\cdot (\\text{inside})\'$ | Copy $e^{\\text{inside}}$ times derivative of exponent |\n| $\\ln(\\text{inside})$ | $\\dfrac{(\\text{inside})\'}{\\text{inside}}$ | Derivative of inside OVER original inside |',
       workedExample: {
         problem: 'Find the derivatives of $f(x) = e^{2x}$ and $g(x) = \\ln(x^2 + 1)$.',
         solution:
@@ -160,7 +161,8 @@ export const WALKTHROUGHS_PART_2: Record<string, WalkthroughStep[]> = {
     {
       title: '2. The Gradient Vector $\\nabla f$ (Your Uphill Compass)',
       explanation:
-        'Now just put both slopes side-by-side in parentheses: $\\nabla f(x, y) = \\left(\\frac{\\partial f}{\\partial x},\\; \\frac{\\partial f}{\\partial y}\\right)$.\n\nThat little upside-down triangle $\\nabla f$ is called the **gradient**. Think of it like a compass standing on that 3D hill: whichever direction $\\nabla f$ points is the **steepest uphill path** from where you’re standing!',
+        'Now just put both slopes side-by-side in parentheses: $\\nabla f(x, y) = \\left(\\frac{\\partial f}{\\partial x},\\; \\frac{\\partial f}{\\partial y}\\right)$.\n\nThat little upside-down triangle $\\nabla f$ is called the **gradient**. Think of it like a compass standing on that 3D hill: whichever direction $+\\nabla f$ points is the **steepest uphill path**—so flipping the sign to **$-\\nabla L$** points steeply **downhill**!',
+      visual: 'wt-gradient-hill',
       workedExample: {
         problem: 'Using $f(x, y) = 3x^2 + 4xy - y^2$ from above, find the gradient at $(1, 2)$.',
         solution:

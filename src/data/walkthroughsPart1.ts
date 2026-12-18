@@ -6,6 +6,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
       title: '1. What Is a Function? (Inputs, Outputs & What Breaks It)',
       explanation:
         'A **function** is really just a fancy word for a rule or a machine. You drop a number $x$ in the top, the machine does some math to it, and **one** single answer $f(x)$ pops out the bottom.\n\nTwo quick words you will hear a lot:\n- **Domain** just means: *"What numbers are safe to drop in without breaking the machine?"*\n- **Range** just means: *"What answers can actually come out?"*\n\nLet’s pause and think: what kind of math actually breaks a function? Only three everyday things:\n1. **Dividing by zero** (we can never have $0$ on the bottom of a fraction).\n2. **Square root of a negative number** (like $\\sqrt{-9}$, which isn’t a real number).\n3. **Logarithm of zero or a negative number** (like $\\log(0)$ or $\\ln(-2)$).',
+      visual: 'wt-function-machine',
       workedExample: {
         problem:
           'Say $f(x) = 2x + 3$. What is $f(4)$? And what numbers are NOT allowed in $g(x) = \\frac{1}{x - 5}$?',
@@ -55,7 +56,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
     {
       title: '1. Why Computers Count in 0s and 1s (Place Value)',
       explanation:
-        'Think back to elementary school when you learned what `342` means. Each column has a value that is $10$ times bigger than the column to its right:\n- Rightmost digit: ones ($10^0 = 1$)\n- Middle digit: tens ($10^1 = 10$)\n- Left digit: hundreds ($10^2 = 100$)\nSo `342` really means $3(100) + 4(10) + 2(1)$.\n\nComputers don’t have 10 fingers—they only have tiny electrical switches that are either **OFF (`0`)** or **ON (`1`)**. So instead of multiplying by $10$ each step left, **binary (base 2)** multiplies by $2$ each step left: **$1, 2, 4, 8, 16, 32, 64, 128\\dots$**',
+        'Think back to elementary school when you learned what `342` means. Each column has a value that is $10$ times bigger than the column to its right (`100s | 10s | 1s`).\n\nComputers don’t have 10 fingers—they only have tiny electrical switches that are either **OFF (`0`)** or **ON (`1`)**. So instead of multiplying by $10$ each step left, **binary (base 2)** multiplies by $2$ each step left:\n\n| Binary Place | $2^4 = \\mathbf{16}$ | $2^3 = \\mathbf{8}$ | $2^2 = \\mathbf{4}$ | $2^1 = \\mathbf{2}$ | $2^0 = \\mathbf{1}$ |\n|---|---|---|---|---|---|\n| **Example `10110₂`** | `1` (ON $\\to 16$) | `0` (OFF) | `1` (ON $\\to 4$) | `1` (ON $\\to 2$) | `0` (OFF) |',
       workedExample: {
         problem: 'Turn the binary number `10110₂` into a normal base-10 number.',
         solution:
@@ -75,7 +76,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
     {
       title: '3. Hexadecimal (Base 16) & The 4-Bit Shortcut',
       explanation:
-        'Reading a huge binary number like `11011011` makes your eyes hurt. So programmers bundle **4 binary digits** together into **1 hexadecimal (base 16) digit**!\n\nWith 4 binary bits (`8, 4, 2, 1`), the biggest value is $8+4+2+1 = 15$, so we need single symbols for $0$ through $15$. For $0$–$9$ we use normal digits, and for $10$–$15$ we borrow letters:\n**`A = 10, B = 11, C = 12, D = 13, E = 14, F = 15`.**',
+        'Reading a huge binary number like `11011011` makes your eyes hurt. So programmers bundle **4 binary digits** together into **1 hexadecimal (base 16) digit**! Think of the 4 bits as weights **`8, 4, 2, 1`**.\n\nSince 4 bits go from `0` up to $8+4+2+1 = 15$, hex uses `0–9` and then six letters:\n\n| Decimal | 10 | 11 | 12 | 13 | 14 | 15 |\n|---|---|---|---|---|---|---|\n| **Hex Symbol** | **A** | **B** | **C** | **D** | **E** | **F** |\n| **4-Bit Binary** | `1010` | `1011` | `1100` | `1101` | `1110` | `1111` |',
       workedExample: {
         problem: 'Turn `3A₁₆` into normal decimal, and turn `11010101₂` into hex.',
         solution:
@@ -112,6 +113,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
       title: '2. Combining, Overlapping & Subtracting Sets',
       explanation:
         'Think of two bags, $A = \\{1, 2, 3\\}$ and $B = \\{3, 4, 5\\}$. Here are the four operations in plain English:\n- **Union ($A \\cup B$):** Notice the cup $\\cup$ holds everything! Pour both bags together: $\\{1, 2, 3, 4, 5\\}$ (in $A$ **OR** $B$).\n- **Intersection ($A \\cap B$):** Only keep what is in **BOTH** bags (the overlap): $\\{3\\}$.\n- **Difference ($A - B$ or $A \\setminus B$):** Start with $A$, and kick out anything that also shows up in $B$: $\\{1, 2\\}$.\n- **Complement ($A^c$):** Everything in the whole problem that is **NOT** in $A$.',
+      visual: 'wt-set-ops',
       workedExample: {
         problem:
           'In a class, 20 people like Python, 15 like Java, and 8 like BOTH. How many students like at least one of the two?',
@@ -132,7 +134,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
     {
       title: '4. Membership Tables (Turning Set Logic into 0s and 1s)',
       explanation:
-        'A membership table checks whether an element is inside a tricky set formula using `1` for **"Yes, it’s in there"** and `0` for **"No, it’s NOT in there"**:\n- $X \\cup Y$ is `1` if **at least one** of $X$ or $Y$ is `1`.\n- $X \\cap Y$ is `1` ONLY if **both** are `1`.\n- $X^c$ just **flips** `1` $\\leftrightarrow$ `0`.\n- $X - Y$ ("in $X$ and NOT in $Y$") is `1` ONLY when $X = 1$ and $Y = 0$.',
+        'A membership table checks whether an element is inside a tricky set formula using `1` (**"Yes, it’s in"**) and `0` (**"No, it’s out"**):\n\n| Operation | Meaning | When does it equal `1`? |\n|---|---|---|\n| $X \\cup Y$ | Union (OR) | At least one of $X$ or $Y$ is `1` |\n| $X \\cap Y$ | Intersection (AND) | **Both** $X = 1$ and $Y = 1$ |\n| $X^c$ | Complement (NOT) | Flips `1` $\\leftrightarrow$ `0` |\n| $X - Y$ | Difference (Kick out $Y$) | **ONLY** when $X = 1$ and $Y = 0$ |',
       workedExample: {
         problem: 'Suppose $A = 1, B = 0, C = 1$. Is the element inside $(A \\cup B) - C$?',
         solution:
@@ -155,7 +157,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
     {
       title: '2. Does Order Matter? (Permutations vs Combinations)',
       explanation:
-        'When you pick $r$ items from $n$ items **without repeating**, ask yourself one quick question: ***"Does the order I pick them in change the result?"***\n\n- **YES, order matters (Permutation):** Like 1st, 2nd, and 3rd place medals in a race. If there are 5 runners, 1st place has 5 choices, 2nd has 4, 3rd has 3: $5 \\times 4 \\times 3$. In formula form: $P(n, r) = \\frac{n!}{(n - r)!}$.\n- **NO, order doesn’t matter (Combination):** Like picking 2 friends to come to dinner (`Alex & Sam` is the exact same group as `Sam & Alex`). Just take the permutation count and **divide by the duplicate orderings ($r!$)** so we don’t overcount: $\\binom{n}{r} = \\frac{n!}{r!(n - r)!}$.',
+        'Whenever a problem asks *"How many ways?"*, ask yourself two quick questions:\n\n| Question 1: Repeats allowed? | Question 2: Does order matter? | Formula | Everyday Example |\n|---|---|---|---|\n| **Yes** (can reuse) | **Yes** | $n^r$ | 4-digit PIN code (`10^4`) |\n| **No** (can’t reuse) | **Yes** (**Permutation**) | $P(n, r) = \\frac{n!}{(n - r)!}$ | 1st, 2nd, 3rd place race medals |\n| **No** (can’t reuse) | **No** (**Combination**) | $\\binom{n}{r} = \\frac{n!}{r!(n - r)!}$ | Picking 2 friends for a study group |\n\nNotice the only difference between **Permutation** and **Combination** is dividing by $r!$ to erase the duplicate orderings (`Alex & Sam` = `Sam & Alex`)!',
       workedExample: {
         problem: 'From 5 students, how many ways can you pick a 2-person study group?',
         solution:
@@ -196,13 +198,14 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
         problem:
           '30% of students pass Math, 30% pass Programming, and 40% of Programming passers also pass Math. Find $P(\\text{Math} \\mid \\text{did NOT pass Programming})$.',
         solution:
-          'Let’s picture **100 students**:\n- 30 students pass Programming, so $100 - 30 = 70$ students did **NOT** pass Programming.\n- 40% of those 30 Programming passers ($0.4 \\times 30 = 12$ students) passed **both**.\n- We were told 30 students pass Math in total. Since $12$ of them are in the Programming group, the other $30 - 12 = 18$ Math passers MUST be inside the 70 who didn’t pass Programming!\n- Now divide: out of the $70$ non-Programming students, $18$ passed Math:\n$$\\frac{18}{70} \\approx 0.2571$$',
+          'Let’s picture **100 students** and fill in a $2\\times 2$ box:\n- 30 students pass Programming (`30`), leaving **70** who didn’t (`70`).\n- 40% of those 30 Programming passers ($0.4 \\times 30 = 12$) passed **both**.\n- Since **30** total passed Math, $30 - 12 =$ **18** Math passers must sit in the "did NOT pass Programming" column!\n\n| | Passed Prog. | Did NOT pass Prog. | Total |\n|---|---|---|---|\n| **Passed Math** | 12 | **18** | 30 |\n| **Did NOT pass Math** | 18 | 52 | 70 |\n| **Total** | 30 | **70** | 100 |\n\nOut of the `70` non-Programming students, `18` passed Math $\\implies \\frac{18}{70} \\approx 0.2571$!',
       },
     },
     {
       title: '3. Total Probability & Bayes’ Theorem (Splitting into Groups)',
       explanation:
-        '- **Total Probability:** To find the overall chance of $A$, break the population into clean groups (like *"visits a doctor"* vs *"doesn’t"*). Multiply each group’s share by the chance inside that group, then add them up.\n- **Bayes’ Theorem:** Uses that exact same total as the denominator so you can flip a conditional probability around—for example, turning *"chance a test says positive IF you are sick"* into *"chance you are ACTUALLY sick IF the test says positive."* Just take `(the group we want) / (all ways to get a positive)`.',
+        '- **Total Probability:** To find the overall chance of $A$, split everyone into non-overlapping branches (like *"visits a doctor"* vs *"doesn’t"*). Multiply along each branch, then add the branches together!\n- **Bayes’ Theorem:** Uses that exact same tree total as the denominator so you can flip things backwards: `(branch we want) / (sum of all branches that gave a positive)`.',
+      visual: 'wt-tree-probability',
       workedExample: {
         problem:
           'Suppose 70% of people visit the doctor regularly, and 75% of them get sick this winter. Of the other 30%, 95% get sick. What percent of ALL people get sick?',
@@ -239,6 +242,7 @@ export const WALKTHROUGHS_PART_1: Record<string, WalkthroughStep[]> = {
       title: '3. Quartiles ($Q_1, Q_3$) & Spotting Outliers',
       explanation:
         'Just like the median cuts sorted data in half, **quartiles** cut it into quarters:\n1. **Sort** the list smallest to largest.\n2. Split into a **lower half** and an **upper half** (if $n$ is odd, leave out the exact center number).\n3. **$Q_1$** is the median of the lower half; **$Q_3$** is the median of the upper half.\n4. **$IQR = Q_3 - Q_1$** measures the width of the middle 50%.\n\nTo spot weird **outliers**, build two fences $1.5\\times IQR$ past the box: anything below $Q_1 - 1.5\\cdot IQR$ or above $Q_3 + 1.5\\cdot IQR$ is an outlier!',
+      visual: 'wt-outliers-numberline',
       workedExample: {
         problem: 'For `10, 20, 30, 40, 50, 60, 70, 200`, find $Q_1$, $Q_3$, the upper fence, and any outliers.',
         solution:

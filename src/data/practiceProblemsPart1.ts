@@ -45,20 +45,21 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     images: [
       { filename: 'f0bab995-fafd-4a36-b737-8f817e244974.jpg', label: 'Q2 Graph Screenshot' },
     ],
+    visual: 'q02-log-graph',
     prompt:
-      'Consider the function $f$ shown in the graph (passing through $(4, 0)$ and crossing the $y$-axis just above $-1$ near $-0.95$). Use the graph to determine the missing integer value in the expression:\n\n$$f(x) = \\log\\!\\left(\\frac{2x + 1}{\\square}\\right)$$',
+      'Consider the function $f$ shown in the graph below. Use the graph to determine the missing integer value in the expression for $f$:\n\n$$f(x) = \\log\\!\\left(\\frac{2x + 1}{\\square}\\right)$$',
     wiseFlowFormatHint: 'Integer between 0 and 99',
     finalAnswer: '$9$',
     steps: [
       {
-        title: 'Find the easiest point on the graph',
+        title: 'Spot where the red curve crosses y = 0 (the horizontal x-axis)',
         content:
-          'Look where the red curve crosses the horizontal $x$-axis (where height $y = 0$). It hits right at $x = 4$, so we know **$f(4) = 0$**.',
+          'Look closely at the horizontal $x$-axis ($y = 0$). The red curve crosses straight through the grid point **$(4, 0)$**—meaning when $x = 4$, the output $f(4) = 0$.',
       },
       {
         title: 'Remember the golden rule: log(1) = 0',
         content:
-          'For ANY logarithm, $\\log(1) = 0$ (because any base to the power $0$ equals $1$!). That means the fraction inside $\\log(\\dots)$ MUST equal $1$ when $x = 4$.',
+          'For ANY logarithm, $\\log(1) = 0$ (because $10^0 = 1$). That means the fraction inside $\\log(\\dots)$ MUST equal **$1$** when $x = 4$!',
       },
       {
         title: 'Solve for the missing denominator',
@@ -66,9 +67,9 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
           'Plug $x = 4$ into the fraction and set it equal to $1$:\n$$\\frac{2(4) + 1}{\\square} = 1 \\implies \\frac{8 + 1}{\\square} = 1 \\implies \\frac{9}{\\square} = 1 \\implies \\square = 9$$',
       },
       {
-        title: 'Double-check using x = 0',
+        title: 'Sanity check with the vertical y-axis (x = 0)',
         content:
-          'At $x = 0$, the formula gives $\\log_{10}(1/9) \\approx -0.954$, which matches the curve crossing the vertical axis right above $-1$!',
+          'Plug $x = 0$ into $f(x) = \\log_{10}\\!\\left(\\frac{2x+1}{9}\\right)$: you get $\\log_{10}(1/9) \\approx -0.954$. Look at the graph—the curve crosses the $y$-axis *just* above $-1$! Everything matches.',
       },
     ],
     tags: ['logarithms', 'graph-reading'],
@@ -299,24 +300,24 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
       { filename: '75c48bf9-09da-489e-92f6-adea8a89a1a4.jpg', label: 'Q10 (English Close-up)' },
     ],
     prompt:
-      'Let $A, B$ and $C$ be sets, and consider the set $(A \\cup B) - (A^c \\cup C)$. Copy the membership table below ($A, B, C$ in standard order `000` through `111`) and fill in the missing values. Then read the numbers in the last column from the top down, and translate the corresponding binary number to decimal — this decimal number is your answer (integer between $0$ and $99$).',
+      'Let $A$, $B$ and $C$ be sets, and consider the set $(A \\cup B) - (A^c \\cup C)$.\n\nCopy the membership table below and fill in the missing values in the last column (`0` = not in set, `1` = in set). Then read those 8 bits from top to bottom as a binary number and convert it to decimal (an integer between $0$ and $99$):\n\n| $A$ | $B$ | $C$ | $(A \\cup B) - (A^c \\cup C)$ |\n|---|---|---|---|\n| 0 | 0 | 0 | |\n| 0 | 0 | 1 | |\n| 0 | 1 | 0 | |\n| 0 | 1 | 1 | |\n| 1 | 0 | 0 | |\n| 1 | 0 | 1 | |\n| 1 | 1 | 0 | |\n| 1 | 1 | 1 | |',
     wiseFlowFormatHint: 'Integer between 0 and 99',
     finalAnswer: '$10$ (binary `00001010`)',
     steps: [
       {
-        title: 'Understand what 1 and 0 mean in a membership table',
+        title: 'Translate each symbol into a 0/1 rule',
         content:
-          '`1` means "the element IS inside this set", and `0` means "NOT inside".\n- $A \\cup B$ is `1` if **either** $A=1$ or $B=1$.\n- $A^c$ flips $A$ (`1` becomes `0`, `0` becomes `1`).\n- Left $-$ Right is `1` ONLY when Left is `1` AND Right is `0` (in the first bag, kicked out if in the second bag!).',
+          '`1` means "in the set" and `0` means "not in the set".\n- $A \\cup B$ is `1` if **either** $A=1$ or $B=1$.\n- $A^c$ **flips** $A$ (`0` becomes `1`, `1` becomes `0`).\n- **Left $-$ Right** is `1` **ONLY** when Left is `1` AND Right is `0` (if Right is `1`, it subtracts the element out!).',
       },
       {
-        title: 'Evaluate all 8 rows step-by-step',
+        title: 'Fill the helper columns row by row',
         content:
-          'Let’s compute Left = $(A \\cup B)$ and Right = $(A^c \\cup C)$, then Left $-$ Right:\n- Row 1 (`0, 0, 0`): Left=$0$, $A^c=1 \\implies$ Right=$1$. $0 - 1 = 0$\n- Row 2 (`0, 0, 1`): Left=$0$, Right=$1$. $0 - 1 = 0$\n- Row 3 (`0, 1, 0`): Left=$1$, $A^c=1 \\implies$ Right=$1$. $1 - 1 = 0$\n- Row 4 (`0, 1, 1`): Left=$1$, Right=$1$. $1 - 1 = 0$\n- Row 5 (`1, 0, 0`): Left=$1$, $A^c=0, C=0 \\implies$ Right=$0$. $1 - 0 = 1$\n- Row 6 (`1, 0, 1`): Left=$1$, $A^c=0, C=1 \\implies$ Right=$1$. $1 - 1 = 0$\n- Row 7 (`1, 1, 0`): Left=$1$, $A^c=0, C=0 \\implies$ Right=$0$. $1 - 0 = 1$\n- Row 8 (`1, 1, 1`): Left=$1$, $A^c=0, C=1 \\implies$ Right=$1$. $1 - 1 = 0$',
+          '| $A$ | $B$ | $C$ | $A \\cup B$ | $A^c$ | $A^c \\cup C$ | $(A \\cup B) - (A^c \\cup C)$ |\n|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 1 | 1 | **0** |\n| 0 | 0 | 1 | 0 | 1 | 1 | **0** |\n| 0 | 1 | 0 | 1 | 1 | 1 | **0** |\n| 0 | 1 | 1 | 1 | 1 | 1 | **0** |\n| 1 | 0 | 0 | 1 | 0 | 0 | **1** |\n| 1 | 0 | 1 | 1 | 0 | 1 | **0** |\n| 1 | 1 | 0 | 1 | 0 | 0 | **1** |\n| 1 | 1 | 1 | 1 | 0 | 1 | **0** |',
       },
       {
         title: 'Read top-to-bottom as binary and convert to decimal',
         content:
-          'Top-to-bottom gives `00001010_2`.\nIgnoring leading zeros, `1010_2` $= 1(8) + 0(4) + 1(2) + 0(1) = 10$.',
+          'Reading the last column straight down gives the binary number `00001010₂` (or simply `1010₂`).\nUsing place values `8, 4, 2, 1`: $1(8) + 0(4) + 1(2) + 0(1) = \\mathbf{10}$.',
       },
     ],
     tags: ['membership-table', 'set-identities', 'binary'],
@@ -333,7 +334,7 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
       { filename: 'ac2c5557-ae1a-4aea-b942-6e7b28550c14.jpg', label: 'Q11 Scrolled English View' },
     ],
     prompt:
-      '300 fish are examined for DNA defects. The table shows the result:\n\n| DNA defects found \\ Environmental toxin found | Yes | No | Total |\n|---|---|---|---|\n| **Yes** | 156 | 7 | 163 |\n| **No** | 5 | 132 | 137 |\n| **Total** | 161 | 139 | 300 |\n\nLet $A$ be the event that environmental toxin is found in a fish, and let $B$ be the event that DNA defects are found in a fish. What is the number of elements in the set $A \\cup B$?',
+      '300 fish are examined for DNA defects. The table below shows the result:\n\n| DNA defects found \\ Environmental toxin found | Toxin: Yes | Toxin: No | Total |\n|---|---|---|---|\n| **DNA defects: Yes** | 156 | 7 | 163 |\n| **DNA defects: No** | 5 | 132 | 137 |\n| **Total** | 161 | 139 | 300 |\n\nLet $A$ be the event that environmental toxin is found in a fish, and let $B$ be the event that DNA defects are found in a fish. What is the number of elements in the set $A \\cup B$?',
     wiseFlowFormatHint: 'Positive integer',
     finalAnswer: '$168$',
     steps: [
@@ -360,25 +361,26 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     images: [
       { filename: '1475e016-d5e1-48b6-a747-6e838030ab69.jpg', label: 'Q12 Venn Diagram Screenshot' },
     ],
+    visual: 'q12-nested-venn',
     prompt:
-      'The Venn diagram shows the elements in the sets $A, B$ and $C$:\n- $B = \\{1, 2, 3, 4\\}$ (drawn inside $A$, so $B \\subset A$)\n- $A = \\{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14\\}$\n- $C = \\{15, 16, 17\\}$ (disjoint from $A$ and $B$)\n\nFind the number of elements in the Cartesian product $A \\times (B \\cup C)$. Write your answer as an integer between $0$ and $99$.',
+      'The Venn diagram below shows the elements in the sets $A$, $B$ and $C$. Find the number of elements in the Cartesian product $A \\times (B \\cup C)$. Write your answer as an integer between $0$ and $99$.',
     wiseFlowFormatHint: 'Integer between 0 and 99',
     finalAnswer: '$98$',
     steps: [
       {
-        title: 'Count how many items are in $A$ (careful with nested circles!)',
+        title: 'Count everything inside circle A (watch out: circle B is inside A!)',
         content:
-          'Circle $B$ sits completely *inside* circle $A$. That means $1, 2, 3, 4$ belong to BOTH $B$ and $A$! So $A$ contains all numbers from $1$ to $14$: $|A| = 14$.',
+          'Look closely at the diagram: circle $B$ sits **completely inside** circle $A$! That means `1, 2, 3, 4` are inside BOTH $B$ and $A$.\nCounting both the `4` numbers in $B$ and the `10` numbers in the outer ring (`5..14`) gives **$14$** elements in $A$: $|A| = 14$.',
       },
       {
-        title: 'Count how many items are in $B \\cup C$',
+        title: 'Count everything in B ∪ C',
         content:
-          '$B \\cup C$ combines $B = \\{1, 2, 3, 4\\}$ ($4$ items) and $C = \\{15, 16, 17\\}$ ($3$ items). Since they don’t overlap, $|B \\cup C| = 4 + 3 = 7$.',
+          '$B \\cup C$ means everything inside circle $B$ OR circle $C$:\n- Circle $B$ has `4` numbers (`1, 2, 3, 4`).\n- Circle $C$ has `3` numbers (`15, 16, 17`).\nSince $B$ and $C$ don’t overlap at all, $|B \\cup C| = 4 + 3 = 7$.',
       },
       {
         title: 'Multiply for the Cartesian product',
         content:
-          'Pairing every element of $A$ with every element of $(B \\cup C)$ gives:\n$$|A \\times (B \\cup C)| = |A| \\times |B \\cup C| = 14 \\times 7 = 98$$',
+          'The Cartesian product pairs every number in $A$ with every number in $(B \\cup C)$, so multiply their sizes:\n$$|A \\times (B \\cup C)| = |A| \\times |B \\cup C| = 14 \\times 7 = 98$$',
       },
     ],
     tags: ['cartesian-product', 'venn-diagram', 'cardinality'],
@@ -395,20 +397,21 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
       { filename: 'f9aef18b-3483-4496-b091-829d47a3f75e.jpg', label: 'Q13 Full Venn Diagram (English)' },
       { filename: '55a80c95-3ff0-458b-bffd-bb2674512305.jpg', label: 'Q13 Scrolled Question Prompt' },
     ],
+    visual: 'q13-three-venn',
     prompt:
-      'The Venn diagram shows the sets $A, B$ and $C$ with regions:\n- $A$ only: $\\{a, e\\}$\n- $(A \\cap B) \\setminus C$: $\\{b\\}$\n- $B$ only: $\\{c, d, f\\}$\n- $A \\cap B \\cap C$: $\\{g, h\\}$\n- $(A \\cap C) \\setminus B$: $\\{j\\}$\n- $(B \\cap C) \\setminus A$: $\\{i, k\\}$\n- $C$ only: $\\{l, m, n\\}$\n\nHow many elements are there in the set $(A \\cup B) - C$?',
+      'The Venn diagram below shows the sets $A$, $B$ and $C$. How many elements are there in the set $(A \\cup B) - C$?',
     wiseFlowFormatHint: 'Integer',
     finalAnswer: '$6$',
     steps: [
       {
-        title: 'Picture $(A \\cup B) - C$ visually',
+        title: 'Picture (A ∪ B) − C visually',
         content:
-          '1. Shade everything inside circle $A$ or circle $B$ ($A \\cup B$).\n2. Now erase everything inside circle $C$ ($- C$).',
+          '1. First, gather everything inside circle $A$ OR circle $B$ ($A \\cup B$).\n2. Next, subtract circle $C$ ($- C$)—meaning cross out every single letter that touches inside circle $C$!',
       },
       {
-        title: 'List and count what’s left outside circle C',
+        title: 'List and count what stays outside circle C',
         content:
-          'Everything in $g, h, i, j, k$ is inside circle $C$, so it gets erased. What remains in the top part of $A$ and $B$? Just $\\{a, e, b, c, d, f\\}$ — count them: **6** letters!',
+          'Letters `g, h, i, j, k, l, m, n` are all inside circle $C$, so they get removed. Look at the top part of circles $A$ and $B$ outside $C$: only **`a, e, b, c, d, f`** remain — count them: **6** elements!',
       },
     ],
     tags: ['venn-diagram', 'set-difference'],
@@ -497,9 +500,9 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
           'Let’s pretend there are **100** students total:\n- 30 students get a 12 in MSE ($P(M) = 0.30$).\n- 30 students get a 12 in PRO1 ($P(R) = 0.30$), which leaves **70 students** who do NOT get a 12 in PRO1 ($P(R^c) = 0.70$).',
       },
       {
-        title: 'Find how many got 12 in BOTH, then subtract',
+        title: 'Fill the 100-student 2×2 box step by step',
         content:
-          '- Of the **30** students who got 12 in PRO1, $40\\%$ ($0.4$) ALSO got 12 in MSE: $0.4 \\times 30 = 12$ students got 12 in **both**.\n- Since **30** students total got 12 in MSE, and 12 of them are in the PRO1 group, the remaining $30 - 12 = 18$ MSE-12 students MUST be in the "no 12 in PRO1" group!',
+          'We are told $40\\%$ of the **30** PRO1 students also got 12 in MSE: $0.4 \\times 30 = 12$ students got 12 in **both**.\nSince **30** students got 12 in MSE in total, the remaining $30 - 12 = 18$ MSE-12 students MUST be in the "Not 12 in PRO1" column!\n\n| | 12 in PRO1 | NOT 12 in PRO1 | Total |\n|---|---|---|---|\n| **12 in MSE** | 12 | **18** | 30 |\n| **NOT 12 in MSE** | 18 | 52 | 70 |\n| **Total** | 30 | **70** | 100 |',
       },
       {
         title: 'Divide by the 70 students who did not get 12 in PRO1',
@@ -554,7 +557,7 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
       { filename: '32fb5a8d-ccf3-4155-949c-b73bb93fd098.jpg', label: 'Q18 Scrolled View (Answer Box)' },
     ],
     prompt:
-      '300 fish are examined for DNA defects and environmental toxins:\n\n| DNA defects \\ Environmental toxin | Yes | No | Total |\n|---|---|---|---|\n| **Yes** | 156 | 7 | 163 |\n| **No** | 5 | 132 | 137 |\n| **Total** | 161 | 139 | 300 |\n\nWhat is the probability that environmental toxin is found in a fish given it does not have DNA defects? State your answer as an integer between $0$ and $99$ supplying three decimal precision (`0,0[ ]`).',
+      '300 fish are examined for DNA defects and environmental toxins. The table below shows the result:\n\n| DNA defects found \\ Environmental toxin found | Toxin: Yes | Toxin: No | Total |\n|---|---|---|---|\n| **DNA defects: Yes** | 156 | 7 | 163 |\n| **DNA defects: No** | 5 | 132 | 137 |\n| **Total** | 161 | 139 | 300 |\n\nWhat is the probability that environmental toxin is found in a fish given it does not have DNA defects? State your answer as an integer between $0$ and $99$ supplying three decimal precision, correctly rounded off (`0,0[ ]`).',
     wiseFlowFormatHint: 'Integer after 0,0 (three decimal places)',
     finalAnswer: '$0.036$ (exact $\\frac{5}{137} \\approx 0.0365$, enter `36`)',
     steps: [

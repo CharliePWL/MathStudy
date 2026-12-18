@@ -20,6 +20,7 @@ import { ProblemStatus, SessionData } from '../types';
 import { KatexBlock, MathText } from './MathText';
 import { LinearAlgebraMatrixGuide } from './LinearAlgebraMatrixGuide';
 import { ProblemCard } from './ProblemCard';
+import { VisualDiagram } from './VisualDiagram';
 
 interface LessonPageProps {
   session: SessionData;
@@ -163,6 +164,8 @@ export const LessonPage: React.FC<LessonPageProps> = ({
                 <div className="text-sm sm:text-[15px] leading-relaxed text-slate-700">
                   <MathText text={step.explanation} />
                 </div>
+
+                {step.visual && <VisualDiagram id={step.visual} />}
 
                 {step.workedExample && (
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 overflow-hidden">
