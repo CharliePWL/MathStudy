@@ -7,6 +7,7 @@ import {
   FileCheck2,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import { ALL_LEARNING_PROBLEMS } from '../data/practiceProblems';
 import { ALL_FORMULAS, getSessionById } from '../data/sessions';
@@ -25,6 +26,9 @@ export const FinalReviewView: React.FC<FinalReviewViewProps> = ({
 }) => {
   const reviewQueue = ALL_LEARNING_PROBLEMS.filter(
     (p) => getProblemStatus(p.id) === 'needs_review'
+  );
+  const almostThereQueue = ALL_LEARNING_PROBLEMS.filter(
+    (p) => getProblemStatus(p.id) === 'almost_there'
   );
   const highYieldFormulas = ALL_FORMULAS.filter((f) => f.highYield);
   const masteredCount = ALL_LEARNING_PROBLEMS.filter(
@@ -58,7 +62,7 @@ export const FinalReviewView: React.FC<FinalReviewViewProps> = ({
               </span>
             </div>
             <div className="text-xs text-amber-700 font-medium mt-0.5">
-              {reviewQueue.length} in Needs Review queue
+              {reviewQueue.length} Need Practice • {almostThereQueue.length} Almost There
             </div>
           </div>
         </div>
@@ -129,6 +133,30 @@ export const FinalReviewView: React.FC<FinalReviewViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Almost There Polish Queue */}
+      {almostThereQueue.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <TrendingUp className="h-5 w-5 text-sky-600" />
+              Almost There — One Step Away ({almostThereQueue.length})
+            </h2>
+          </div>
+          <div className="space-y-4">
+            {almostThereQueue.map((p, idx) => (
+              <ProblemCard
+                key={p.id}
+                problem={p}
+                status={getProblemStatus(p.id)}
+                onStatusChange={setProblemStatus}
+                showScratchpad
+                indexLabel={`Almost #${idx + 1}`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* High-Yield Formula Cheat Sheet */}
       <section className="space-y-4">

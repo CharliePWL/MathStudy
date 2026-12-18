@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
+  Calculator,
   Calendar,
   CheckCircle2,
   Clock,
@@ -24,6 +25,7 @@ import { ProblemCard } from './components/ProblemCard';
 import { FormulaSheetView } from './components/FormulaSheetView';
 import { MockExamView } from './components/MockExamView';
 import { FinalReviewView } from './components/FinalReviewView';
+import { CalculatorModal } from './components/CalculatorModal';
 import { MathText } from './components/MathText';
 import { ProblemStatus } from './types';
 
@@ -34,13 +36,48 @@ type ActiveTab =
 
 type DaySectionFilter = 'all' | 'notes' | 'problems';
 
+const LAST_TAB_STORAGE_KEY = 'mse1_last_tab_v1';
+
+function loadSavedTab(): ActiveTab {
+  try {
+    const raw = localStorage.getItem(LAST_TAB_STORAGE_KEY);
+    if (!raw) return { type: 'lesson', sessionId: 's01' };
+    const parsed = JSON.parse(raw) as Partial<ActiveTab>;
+    if (
+      parsed.type === 'lesson' &&
+      typeof parsed.sessionId === 'string' &&
+      SESSIONS.some((s) => s.id === parsed.sessionId)
+    ) {
+      return { type: 'lesson', sessionId: parsed.sessionId };
+    }
+    if (parsed.type === 'day' && typeof parsed.day === 'number') {
+      return { type: 'day', day: parsed.day };
+    }
+    if (parsed.type === 'formulas') {
+      return { type: 'formulas' };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return { type: 'lesson', sessionId: 's01' };
+}
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>({ type: 'lesson', sessionId: 's01' });
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => loadSavedTab());
+  const [calcOpen, setCalcOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showScheduleDays, setShowScheduleDays] = useState(false);
   const [sectionFilter, setSectionFilter] = useState<DaySectionFilter>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | ProblemStatus>('all');
   const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAST_TAB_STORAGE_KEY, JSON.stringify(activeTab));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [activeTab]);
 
   const {
     getProblemStatus,
@@ -468,6 +505,15 @@ export function App() {
             )}
             <button
               type="button"
+              onClick={() => setCalcOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
+              title="Open Scientific Calculator & Binary/Hex Converter"
+            >
+              <Calculator className="h-3.5 w-3.5 text-indigo-600" />
+              <span className="hidden sm:inline">Calculator</span>
+            </button>
+            <button
+              type="button"
               onClick={() =>
                 setActiveTab((prev) =>
                   prev.type === 'formulas'
@@ -671,6 +717,8 @@ export function App() {
           )}
         </main>
       </div>
+
+      <CalculatorModal isOpen={calcOpen} onClose={() => setCalcOpen(false)} />
     </div>
   );
 }

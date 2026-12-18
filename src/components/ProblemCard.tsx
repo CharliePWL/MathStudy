@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { PracticeProblem, ProblemStatus } from '../types';
+import { AnswerCheckResult, checkUserAnswer } from '../utils/answerChecker';
 import { MathText } from './MathText';
 import { VisualDiagram } from './VisualDiagram';
 import { getSessionById } from '../data/sessions';
@@ -56,8 +57,18 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   const [showImages, setShowImages] = useState<boolean>(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [userDraft, setUserDraft] = useState<string>('');
+  const [checkResult, setCheckResult] = useState<AnswerCheckResult | null>(null);
   const solutionContainerRef = useRef<HTMLDivElement>(null);
   const finalAnswerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx]);
 
   const session = getSessionById(problem.sessionId);
   const totalSteps = problem.steps.length;
@@ -79,6 +90,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   };
 
   const handleRevealAndScroll = () => {
+    setCheckResult(checkUserAnswer(problem.id, userDraft));
     handleRevealAll();
     requestAnimationFrame(() => {
       setTimeout(() => {
@@ -272,23 +284,58 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
 
         {/* Scratchpad / Try It Box */}
         {showScratchpad && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3">
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Try It Yourself (type your attempt and press <kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-mono text-slate-700">Enter</kbd> to see the answer):
+          <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3 space-y-2">
+            <label className="block text-xs font-semibold text-slate-600">
+              Try It Yourself (type your answer and press <kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-mono text-slate-700">Enter</kbd> to check &amp; jump to solution):
             </label>
-            <input
-              type="text"
-              value={userDraft}
-              onChange={(e) => setUserDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleRevealAndScroll();
-                }
-              }}
-              placeholder="Write your answer here and press Enter, or grab a Hint / Help below..."
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
-            />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={userDraft}
+                onChange={(e) => {
+                  setUserDraft(e.target.value);
+                  if (checkResult) setCheckResult(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleRevealAndScroll();
+                  }
+                }}
+                placeholder="Write your answer here and press Enter..."
+                className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleRevealAndScroll}
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shrink-0 shadow-2xs"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Check Answer
+              </button>
+            </div>
+            {checkResult && (
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                  checkResult.status === 'correct'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    : checkResult.status === 'close'
+                    ? 'border-sky-300 bg-sky-50 text-sky-800'
+                    : 'border-amber-300 bg-amber-50 text-amber-800'
+                }`}
+              >
+                <span>{checkResult.feedback}</span>
+                {checkResult.status === 'correct' && status !== 'mastered' && (
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange(problem.id, 'mastered')}
+                    className="rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-500 cursor-pointer"
+                  >
+                    Mark as Got It!
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -468,14 +515,44 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             {isFullyRevealed && (
               <div
                 ref={finalAnswerRef}
-                className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3"
+                className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 space-y-2"
               >
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">
-                  Final Answer
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                    Final Answer
+                  </div>
+                  {checkResult && (
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
+                        checkResult.status === 'correct'
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : checkResult.status === 'close'
+                          ? 'bg-sky-100 text-sky-800 border-sky-300'
+                          : 'bg-amber-100 text-amber-800 border-amber-300'
+                      }`}
+                    >
+                      Your answer ({userDraft.trim()}):{' '}
+                      {checkResult.status === 'correct'
+                        ? 'Matches!'
+                        : checkResult.status === 'close'
+                        ? 'Close — check format'
+                        : 'Not quite'}
+                    </span>
+                  )}
                 </div>
                 <div className="text-sm sm:text-base font-medium text-slate-900">
                   <MathText text={problem.finalAnswer} />
                 </div>
+                {checkResult?.status === 'correct' && status !== 'mastered' && (
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange(problem.id, 'mastered')}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 transition cursor-pointer"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Mark as Got It!
+                  </button>
+                )}
               </div>
             )}
           </div>

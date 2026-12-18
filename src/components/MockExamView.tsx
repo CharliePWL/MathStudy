@@ -18,7 +18,12 @@ interface MockExamViewProps {
   setProblemStatus: (id: string, status: ProblemStatus) => void;
 }
 
-type PoolMode = 'hard_plus_flagged' | 'medium_hard_flagged' | 'flagged_only' | 'all_29';
+type PoolMode =
+  | 'hard_plus_flagged'
+  | 'medium_hard_flagged'
+  | 'almost_or_flagged'
+  | 'flagged_only'
+  | 'all_29';
 
 const FOUR_HOURS_SEC = 4 * 60 * 60;
 
@@ -56,16 +61,28 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     [getProblemStatus]
   );
 
+  const almostIds = useMemo(
+    () =>
+      new Set(
+        PRACTICE_PROBLEMS.filter((p) => getProblemStatus(p.id) === 'almost_there').map(
+          (p) => p.id
+        )
+      ),
+    [getProblemStatus]
+  );
+
   const mockProblems = useMemo(() => {
     return PRACTICE_PROBLEMS.filter((p) => {
       const isFlagged = flaggedIds.has(p.id);
+      const isAlmost = almostIds.has(p.id);
       if (poolMode === 'flagged_only') return isFlagged;
+      if (poolMode === 'almost_or_flagged') return isFlagged || isAlmost;
       if (poolMode === 'hard_plus_flagged') return p.difficulty === 'Hard' || isFlagged;
       if (poolMode === 'medium_hard_flagged')
         return p.difficulty === 'Hard' || p.difficulty === 'Medium' || isFlagged;
       return true;
     });
-  }, [poolMode, flaggedIds]);
+  }, [poolMode, flaggedIds, almostIds]);
 
   const masteredInPool = mockProblems.filter((p) => getProblemStatus(p.id) === 'mastered').length;
   const flaggedInPool = mockProblems.filter((p) => getProblemStatus(p.id) === 'needs_review').length;
@@ -173,9 +190,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                ['hard_plus_flagged', 'Hardest + Flagged'],
+                ['hard_plus_flagged', 'Hardest + Need Practice'],
+                ['almost_or_flagged', `Almost There + Need Practice (${almostIds.size + flaggedIds.size})`],
                 ['medium_hard_flagged', 'Medium & Hard + Flagged'],
-                ['flagged_only', `Flagged Queue Only (${flaggedIds.size})`],
+                ['flagged_only', `Need Practice Only (${flaggedIds.size})`],
                 ['all_29', `Full 29-Problem Exam`],
               ] as [PoolMode, string][]
             ).map(([mode, label]) => (
