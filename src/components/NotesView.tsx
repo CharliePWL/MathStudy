@@ -18,6 +18,7 @@ import { SESSIONS } from '../data/sessions';
 import { LinearAlgebraMatrixGuide } from './LinearAlgebraMatrixGuide';
 import { KatexBlock, MathText } from './MathText';
 import { VisualDiagram } from './VisualDiagram';
+import { WhiteboardCard } from './WhiteboardCard';
 
 const DIFFICULTY_LABELS: Record<'Core' | 'Medium' | 'Hard', string> = {
   Core: 'Beginner',
@@ -31,6 +32,7 @@ export const NotesView: React.FC = () => {
   const [showSectionGuides, setShowSectionGuides] = useState<boolean>(true);
   const [showCheatFormulas, setShowCheatFormulas] = useState<boolean>(true);
   const [showQuestions, setShowQuestions] = useState<boolean>(true);
+  const [showVisualSketches, setShowVisualSketches] = useState<boolean>(true);
   const [includeWarmups, setIncludeWarmups] = useState<boolean>(false);
 
   const problemsSource = includeWarmups ? ALL_LEARNING_PROBLEMS : PRACTICE_PROBLEMS;
@@ -204,6 +206,15 @@ export const NotesView: React.FC = () => {
             <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
+                checked={showVisualSketches}
+                onChange={(e) => setShowVisualSketches(e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              Color-Coded Visual Sketches
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
                 checked={includeWarmups}
                 onChange={(e) => setIncludeWarmups(e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
@@ -294,6 +305,11 @@ export const NotesView: React.FC = () => {
 
               {/* Linear Algebra Top Visual Cheat Grid */}
               {showSectionGuides && session.id === 's07' && <LinearAlgebraMatrixGuide />}
+
+              {/* WiseFlow Exam Traps Visual Card for Section 12 */}
+              {showSectionGuides && showVisualSketches && session.id === 's12' && (
+                <WhiteboardCard id="s12" label="Exam-Day Box Traps Visual" />
+              )}
 
               {/* Intuitive Section Walkthrough & Notes */}
               {showSectionGuides && (session.walkthrough?.length ?? 0) > 0 && (
@@ -458,6 +474,9 @@ export const NotesView: React.FC = () => {
                               <MathText text={problem.helpText} />
                             </div>
                           )}
+
+                          {/* Color-Coded Visual Sketch */}
+                          {showVisualSketches && <WhiteboardCard id={problem.id} />}
 
                           {/* Full Step-by-Step Explanation */}
                           <div className="space-y-2">

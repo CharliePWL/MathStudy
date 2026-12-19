@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Lightbulb,
   Maximize2,
+  PenTool,
   PlayCircle,
   RotateCcw,
   Sparkles,
@@ -21,6 +22,7 @@ import { PracticeProblem, ProblemStatus } from '../types';
 import { AnswerCheckResult, checkUserAnswer } from '../utils/answerChecker';
 import { MathText } from './MathText';
 import { VisualDiagram } from './VisualDiagram';
+import { WhiteboardCard } from './WhiteboardCard';
 import { getSessionById } from '../data/sessions';
 
 interface ProblemCardProps {
@@ -54,6 +56,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   const [showAllSolution, setShowAllSolution] = useState<boolean>(false);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showHelp, setShowHelp] = useState<boolean>(false);
+  const [showVisualSketch, setShowVisualSketch] = useState<boolean>(false);
   const [showImages, setShowImages] = useState<boolean>(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [userDraft, setUserDraft] = useState<string>('');
@@ -390,6 +393,19 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             </button>
           )}
 
+          <button
+            type="button"
+            onClick={() => setShowVisualSketch((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+              showVisualSketch
+                ? 'bg-purple-600 text-white border-purple-600'
+                : 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100'
+            }`}
+          >
+            <PenTool className="h-4 w-4" />
+            {showVisualSketch ? 'Hide Visual Sketch' : 'Visual Sketch'}
+          </button>
+
           {!isFullyRevealed && (
             <button
               type="button"
@@ -414,13 +430,14 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             </button>
           )}
 
-          {(revealedSteps > 0 || showAllSolution || revealedHints > 0) && (
+          {(revealedSteps > 0 || showAllSolution || revealedHints > 0 || showVisualSketch) && (
             <button
               type="button"
               onClick={() => {
                 handleHideSolution();
                 setRevealedHints(0);
                 setShowHelp(false);
+                setShowVisualSketch(false);
               }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 border border-slate-200 hover:text-slate-900 transition cursor-pointer"
             >
@@ -436,6 +453,9 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             </button>
           )}
         </div>
+
+        {/* Standalone Visual Whiteboard Sketch (when toggled) */}
+        {showVisualSketch && <WhiteboardCard id={problem.id} />}
 
         {/* Help Panel */}
         {showHelp && problem.helpText && (
@@ -497,6 +517,10 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
               <Sparkles className="h-3.5 w-3.5" />
               Step-by-Step Solution ({Math.min(revealedSteps, totalSteps)} / {totalSteps})
             </div>
+
+            {isFullyRevealed && !showVisualSketch && (
+              <WhiteboardCard id={problem.id} label="Visual Step-by-Step Whiteboard" />
+            )}
 
             <div className="space-y-2.5">
               {problem.steps.slice(0, revealedSteps).map((step, idx) => (
