@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileText,
   Flame,
   GraduationCap,
   Layers,
@@ -25,6 +26,7 @@ import { ProblemCard } from './components/ProblemCard';
 import { FormulaSheetView } from './components/FormulaSheetView';
 import { MockExamView } from './components/MockExamView';
 import { FinalReviewView } from './components/FinalReviewView';
+import { NotesView } from './components/NotesView';
 import { CalculatorModal } from './components/CalculatorModal';
 import { MathText } from './components/MathText';
 import { ProblemStatus } from './types';
@@ -32,6 +34,7 @@ import { ProblemStatus } from './types';
 type ActiveTab =
   | { type: 'lesson'; sessionId: string }
   | { type: 'day'; day: number }
+  | { type: 'notes' }
   | { type: 'formulas' };
 
 type DaySectionFilter = 'all' | 'notes' | 'problems';
@@ -55,6 +58,9 @@ function loadSavedTab(): ActiveTab {
     }
     if (parsed.type === 'formulas') {
       return { type: 'formulas' };
+    }
+    if (parsed.type === 'notes') {
+      return { type: 'notes' };
     }
   } catch {
     // Ignore storage read errors
@@ -178,6 +184,7 @@ export function App() {
       return `Subject ${currentSession.number}: ${currentSession.title}`;
     }
     if (activeTab.type === 'formulas') return 'Master Formula Sheet';
+    if (activeTab.type === 'notes') return 'Complete Notes & PDF Guide';
     if (activeTab.type === 'day' && currentPlan) {
       return `Day ${currentPlan.day}: ${currentPlan.title}`;
     }
@@ -298,6 +305,28 @@ export function App() {
         <div className="pt-3 px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
           Tools &amp; Practice Modes
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab({ type: 'notes' });
+            setMobileMenuOpen(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left transition cursor-pointer border ${
+            activeTab.type === 'notes'
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+              : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+          }`}
+        >
+          <span className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold">
+            <FileText className="h-4 w-4 text-emerald-600" />
+            Study Notes &amp; PDF
+          </span>
+          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+            PDF
+          </span>
+        </button>
 
         <button
           type="button"
@@ -443,16 +472,16 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex print:block print:bg-white">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-72 shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen">
+      <aside className="hidden lg:block w-72 shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen print:hidden">
         <SidebarContent />
       </aside>
 
       {/* Mobile Sidebar Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden flex"
+          className="fixed inset-0 z-40 lg:hidden flex print:hidden"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" />
@@ -473,9 +502,9 @@ export function App() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col print:block">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md px-4 py-3 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md px-4 py-3 sm:px-6 flex items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -505,6 +534,23 @@ export function App() {
             )}
             <button
               type="button"
+              onClick={() =>
+                setActiveTab((prev) =>
+                  prev.type === 'notes' ? { type: 'lesson', sessionId: 's01' } : { type: 'notes' }
+                )
+              }
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                activeTab.type === 'notes'
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+              }`}
+              title="Complete Study Notes & PDF Download"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Notes &amp; PDF</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setCalcOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
               title="Open Scientific Calculator & Binary/Hex Converter"
@@ -532,7 +578,7 @@ export function App() {
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
           {activeTab.type === 'lesson' && currentSession && (
             <LessonPage
               session={currentSession}
@@ -543,6 +589,8 @@ export function App() {
               onSelectSession={(sessionId) => setActiveTab({ type: 'lesson', sessionId })}
             />
           )}
+
+          {activeTab.type === 'notes' && <NotesView />}
 
           {activeTab.type === 'formulas' && <FormulaSheetView />}
 

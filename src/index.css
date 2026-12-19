@@ -14,3 +14,31 @@
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 13mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-section-start {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .katex-display {
+    overflow: visible !important;
+  }
+}
