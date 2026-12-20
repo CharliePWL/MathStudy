@@ -16,6 +16,8 @@ import {
 import { ALL_LEARNING_PROBLEMS, PRACTICE_PROBLEMS } from '../data/practiceProblems';
 import { SESSIONS } from '../data/sessions';
 import { LinearAlgebraMatrixGuide } from './LinearAlgebraMatrixGuide';
+import { CalculusRescueGuide } from './CalculusRescueGuide';
+import { ExamCheatSummary } from './ExamCheatSummary';
 import { KatexBlock, MathText } from './MathText';
 import { VisualDiagram } from './VisualDiagram';
 import { WhiteboardCard } from './WhiteboardCard';
@@ -29,10 +31,12 @@ const DIFFICULTY_LABELS: Record<'Core' | 'Medium' | 'Hard', string> = {
 export const NotesView: React.FC = () => {
   const [selectedSessionId, setSelectedSessionId] = useState<string>('all');
   const [query, setQuery] = useState<string>('');
+  const [showCheatSummary, setShowCheatSummary] = useState<boolean>(true);
   const [showSectionGuides, setShowSectionGuides] = useState<boolean>(true);
   const [showCheatFormulas, setShowCheatFormulas] = useState<boolean>(true);
   const [showQuestions, setShowQuestions] = useState<boolean>(true);
   const [showVisualSketches, setShowVisualSketches] = useState<boolean>(true);
+  const [showCalculusRescue, setShowCalculusRescue] = useState<boolean>(true);
   const [includeWarmups, setIncludeWarmups] = useState<boolean>(false);
 
   const problemsSource = includeWarmups ? ALL_LEARNING_PROBLEMS : PRACTICE_PROBLEMS;
@@ -88,9 +92,12 @@ export const NotesView: React.FC = () => {
     if (mode === 'full' && (selectedSessionId !== 'all' || query.trim() !== '')) {
       setSelectedSessionId('all');
       setQuery('');
+      setShowCheatSummary(true);
       setShowSectionGuides(true);
       setShowCheatFormulas(true);
       setShowQuestions(true);
+      setShowVisualSketches(true);
+      setShowCalculusRescue(true);
       window.setTimeout(runPrint, 120);
       return;
     }
@@ -179,6 +186,15 @@ export const NotesView: React.FC = () => {
             <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
+                checked={showCheatSummary}
+                onChange={(e) => setShowCheatSummary(e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              Page-1 Cheat Sheet
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
                 checked={showSectionGuides}
                 onChange={(e) => setShowSectionGuides(e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
@@ -215,6 +231,15 @@ export const NotesView: React.FC = () => {
             <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
+                checked={showCalculusRescue}
+                onChange={(e) => setShowCalculusRescue(e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              End-of-Sheet Calculus &amp; Gradients Rescue Guide
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
                 checked={includeWarmups}
                 onChange={(e) => setIncludeWarmups(e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
@@ -232,6 +257,19 @@ export const NotesView: React.FC = () => {
             Contents — Jump to Any Section
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {showCheatSummary && (
+              <a
+                href="#notes-cheat-sheet"
+                className="flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs hover:bg-indigo-100/70 transition"
+              >
+                <span className="font-bold text-indigo-900 truncate">
+                  ★ Page-1 Master Cheat Sheet
+                </span>
+                <span className="ml-2 shrink-0 rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-indigo-700 border border-indigo-200">
+                  01–12
+                </span>
+              </a>
+            )}
             {visibleData.map(({ session, problems }) => (
               <a
                 key={session.id}
@@ -246,9 +284,25 @@ export const NotesView: React.FC = () => {
                 </span>
               </a>
             ))}
+            {showCalculusRescue && (
+              <a
+                href="#notes-calculus-rescue"
+                className="flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs hover:bg-sky-100/70 transition"
+              >
+                <span className="font-bold text-sky-900 truncate">
+                  ★ Calculus &amp; Gradients Rescue Guide
+                </span>
+                <span className="ml-2 shrink-0 rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-sky-700 border border-sky-200">
+                  S10–11
+                </span>
+              </a>
+            )}
           </div>
         </div>
       )}
+
+      {/* Page-1 Emergency Exam Cheat Sheet */}
+      {showCheatSummary && !query.trim() && selectedSessionId === 'all' && <ExamCheatSummary />}
 
       {/* Sections */}
       {visibleData.length === 0 ? (
@@ -464,14 +518,29 @@ export const NotesView: React.FC = () => {
                             {problem.visual && <VisualDiagram id={problem.visual} />}
                           </div>
 
-                          {/* How-To Strategy */}
-                          {problem.helpText && (
-                            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-sm text-slate-800 print-avoid-break">
-                              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-800 mb-1">
+                          {/* How to Approach This Problem & Quick Hints */}
+                          {(problem.helpText || (problem.hints?.length ?? 0) > 0) && (
+                            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-sm text-slate-800 space-y-2 print-avoid-break">
+                              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-800">
                                 <HelpCircle className="h-3.5 w-3.5 text-sky-600" />
-                                How to Solve This Type of Problem
+                                How to Approach This Problem
                               </div>
-                              <MathText text={problem.helpText} />
+                              {problem.helpText && <MathText text={problem.helpText} />}
+                              {problem.hints && problem.hints.length > 0 && (
+                                <div className="pt-2 border-t border-sky-200/80 space-y-1 text-xs sm:text-sm">
+                                  <div className="font-bold text-amber-800 flex items-center gap-1">
+                                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
+                                    Quick Hints:
+                                  </div>
+                                  <ul className="space-y-1 pl-4 list-disc text-slate-700">
+                                    {problem.hints.map((hint, hIdx) => (
+                                      <li key={hIdx}>
+                                        <MathText text={hint} className="inline" />
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
                             </div>
                           )}
 
@@ -511,6 +580,24 @@ export const NotesView: React.FC = () => {
               )}
             </article>
           ))}
+
+          {/* Dumbed-Down Calculus & Gradients Rescue Guide at End of Sheet */}
+          {showCalculusRescue &&
+            (selectedSessionId === 'all' ||
+              selectedSessionId === 's10' ||
+              selectedSessionId === 's11') && (
+              <div className={visibleData.length > 1 ? 'print-section-start' : ''}>
+                <CalculusRescueGuide
+                  section={
+                    selectedSessionId === 's10'
+                      ? 's10'
+                      : selectedSessionId === 's11'
+                      ? 's11'
+                      : 'all'
+                  }
+                />
+              </div>
+            )}
         </div>
       )}
     </div>

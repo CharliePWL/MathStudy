@@ -325,6 +325,14 @@ export const SESSIONS_PART_2: SessionData[] = [
         title: "L'Hôpital's Rule",
         latex: '\\lim_{x\\to a}\\frac{f(x)}{g(x)} = \\lim_{x\\to a}\\frac{f\'(x)}{g\'(x)} \\quad \\left(\\text{only if } \\frac{0}{0} \\text{ or } \\frac{\\infty}{\\infty}\\right)',
       },
+      {
+        id: 'f-s10-7',
+        sessionId: 's10',
+        title: 'Power Rewrites & Trig Shortcuts',
+        latex: '\\frac{1}{x^n} = x^{-n}, \\quad \\sqrt[n]{x} = x^{1/n}, \\quad (\\sin kx)\' = k\\cos kx, \\quad (\\cos kx)\' = -k\\sin kx',
+        note: 'Always rewrite fractions & roots as exponents before using Power Rule.',
+        highYield: true,
+      },
     ],
     pitfalls: [
       '**Quotient Rule trap (Q21b):** You CANNOT just take $\\frac{\\text{top}\'}{\\text{bottom}\'}$! And watch the minus sign order: it MUST be `(top\' × bottom) − (top × bottom\')` over `bottom²`.',
@@ -392,9 +400,16 @@ export const SESSIONS_PART_2: SessionData[] = [
       {
         id: 'f-s11-3',
         sessionId: 's11',
-        title: 'Second Derivative Test',
+        title: 'Second Derivative Test (1D)',
         latex: 'f\'(c)=0 \\text{ and } \\begin{cases} f\'\'(c) > 0 & \\implies \\text{local min} \\\\ f\'\'(c) < 0 & \\implies \\text{local max} \\\\ f\'\'(c) = 0 & \\implies \\text{inconclusive} \\end{cases}',
         highYield: true,
+      },
+      {
+        id: 'f-s11-4',
+        sessionId: 's11',
+        title: '2D Stationary Points (Hessian Test)',
+        latex: 'f_x=0,\\; f_y=0, \\quad D = f_{xx}f_{yy} - (f_{xy})^2 \\implies \\begin{cases} D < 0 & \\text{Saddle point} \\\\ D > 0,\\; f_{xx} > 0 & \\text{Local min} \\\\ D > 0,\\; f_{xx} < 0 & \\text{Local max} \\end{cases}',
+        note: 'At stationary points (f_x = 0, f_y = 0), compute D = fxx*fyy - (fxy)^2.',
       },
     ],
     pitfalls: [

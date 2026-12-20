@@ -19,6 +19,7 @@ import { SESSIONS } from '../data/sessions';
 import { ProblemStatus, SessionData } from '../types';
 import { KatexBlock, MathText } from './MathText';
 import { LinearAlgebraMatrixGuide } from './LinearAlgebraMatrixGuide';
+import { CalculusRescueGuide } from './CalculusRescueGuide';
 import { ProblemCard } from './ProblemCard';
 import { VisualDiagram } from './VisualDiagram';
 
@@ -139,6 +140,10 @@ export const LessonPage: React.FC<LessonPageProps> = ({
 
       {/* Linear Algebra Visual Quick Guide */}
       {session.id === 's07' && <LinearAlgebraMatrixGuide />}
+
+      {/* Simple Rescue Guides right inside Sections 10 & 11 too */}
+      {session.id === 's10' && <CalculusRescueGuide section="s10" />}
+      {session.id === 's11' && <CalculusRescueGuide section="s11" />}
 
       {/* Part 1: Step-by-Step Guided Walkthrough */}
       <section className="space-y-4">
