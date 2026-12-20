@@ -93,8 +93,8 @@ export const MathText: React.FC<MathTextProps> = ({ text, className = '' }) => {
         continue;
       }
 
-      // Multi-line $$...$$ block
-      if (line.trim().startsWith('$$') && !line.trim().endsWith('$$')) {
+      // Multi-line $$...$$ block (only when no closing $$ exists on the same line)
+      if (line.trim().startsWith('$$') && line.trim().indexOf('$$', 2) === -1) {
         const mathLines = [line.trim().slice(2)];
         i++;
         while (i < lines.length && !lines[i].includes('$$')) {
@@ -212,14 +212,26 @@ export const MathText: React.FC<MathTextProps> = ({ text, className = '' }) => {
       }
 
       // Normal paragraph or single-line $$...$$
-      if (line.trim().startsWith('$$') && line.trim().endsWith('$$')) {
-        const html = renderKatex(line.trim().slice(2, -2), true);
+      const trimmedLine = line.trim();
+      if (
+        trimmedLine.startsWith('$$') &&
+        trimmedLine.endsWith('$$') &&
+        trimmedLine.length > 4 &&
+        trimmedLine.indexOf('$$', 2) === trimmedLine.length - 2
+      ) {
+        const html = renderKatex(trimmedLine.slice(2, -2), true);
         result.push(
           <div
             key={`smath-${i}`}
             className="my-2 overflow-x-auto text-slate-900"
             dangerouslySetInnerHTML={{ __html: html }}
           />
+        );
+      } else if (trimmedLine.includes('$$')) {
+        result.push(
+          <div key={`p-${i}`} className="my-1.5 leading-relaxed text-slate-700">
+            {renderInlineSegments(line, `p-${i}`)}
+          </div>
         );
       } else {
         result.push(
