@@ -38,6 +38,26 @@ import {
   WhiteboardS12Checklist,
 } from './WhiteboardVisuals2';
 import {
+  WhiteboardP36Q04,
+  WhiteboardP36Q09,
+  WhiteboardP36Q15,
+  WhiteboardP36Q16,
+  WhiteboardP36Q20,
+  WhiteboardP36Q21,
+  WhiteboardP36Q23,
+  WhiteboardP36Q28,
+  WhiteboardP36Q29,
+  WhiteboardP64Q03,
+  WhiteboardP64Q08a,
+  WhiteboardP64Q13,
+  WhiteboardP64Q20,
+  WhiteboardP64Q27a,
+  WhiteboardP64Q27b,
+  WhiteboardP64Q29,
+  WhiteboardP64Q30,
+  WhiteboardP64Q32,
+} from './WhiteboardVisuals3';
+import {
   WhiteboardW04a,
   WhiteboardW04b,
   WhiteboardW05a,
@@ -136,6 +156,42 @@ function renderSketch(id: string): React.ReactNode {
       return <WhiteboardW10a />;
     case 'w11a':
       return <WhiteboardW11a />;
+    case 'p36-q04':
+      return <WhiteboardP36Q04 />;
+    case 'p36-q09':
+      return <WhiteboardP36Q09 />;
+    case 'p36-q15':
+      return <WhiteboardP36Q15 />;
+    case 'p36-q16':
+      return <WhiteboardP36Q16 />;
+    case 'p36-q20':
+      return <WhiteboardP36Q20 />;
+    case 'p36-q21':
+      return <WhiteboardP36Q21 />;
+    case 'p36-q23':
+      return <WhiteboardP36Q23 />;
+    case 'p36-q28':
+      return <WhiteboardP36Q28 />;
+    case 'p36-q29':
+      return <WhiteboardP36Q29 />;
+    case 'p64-q03':
+      return <WhiteboardP64Q03 />;
+    case 'p64-q08a':
+      return <WhiteboardP64Q08a />;
+    case 'p64-q13':
+      return <WhiteboardP64Q13 />;
+    case 'p64-q20':
+      return <WhiteboardP64Q20 />;
+    case 'p64-q27a':
+      return <WhiteboardP64Q27a />;
+    case 'p64-q27b':
+      return <WhiteboardP64Q27b />;
+    case 'p64-q29':
+      return <WhiteboardP64Q29 />;
+    case 'p64-q30':
+      return <WhiteboardP64Q30 />;
+    case 'p64-q32':
+      return <WhiteboardP64Q32 />;
     default:
       return null;
   }

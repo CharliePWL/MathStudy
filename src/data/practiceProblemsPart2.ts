@@ -1,12 +1,11 @@
 import { PracticeProblem } from '../types';
 
 export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
-  // ================= DAY 4: SESSIONS 07 & 08 =================
+  
   {
     id: 'q19',
     examQuestionNumber: '19 of 33',
     sessionId: 's08',
-    day: 4,
     title: 'Linear Dependence vs Independence (6 Vector Sets)',
     difficulty: 'Hard',
     images: [
@@ -57,7 +56,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q20',
     examQuestionNumber: '20 of 33',
     sessionId: 's07',
-    day: 4,
     title: 'Classify Matrices: Echelon, Reduced Echelon, or Neither',
     difficulty: 'Medium',
     images: [
@@ -97,7 +95,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q28',
     examQuestionNumber: '28 of 33',
     sessionId: 's07',
-    day: 4,
     title: 'Solve 3×3 Linear System via RREF / np.linalg.solve',
     difficulty: 'Core',
     images: [
@@ -130,7 +127,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q29',
     examQuestionNumber: '29 of 33',
     sessionId: 's08',
-    day: 4,
     title: 'Parametric Vector Form from Augmented Matrix',
     difficulty: 'Hard',
     images: [
@@ -165,12 +161,11 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     tags: ['parametric-vector-form', 'rref', 'free-variables'],
   },
 
-  // ================= DAY 5: SESSIONS 09 & 10 =================
+  
   {
     id: 'q26',
     examQuestionNumber: '26 of 33',
     sessionId: 's09',
-    day: 5,
     title: 'Matrix Product C = A Bᵀ (NumPy Code Trace)',
     difficulty: 'Medium',
     images: [
@@ -198,7 +193,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q27',
     examQuestionNumber: '27 of 33',
     sessionId: 's09',
-    day: 5,
     title: 'Singular Parameter k & 2×2 Matrix Inverse',
     difficulty: 'Medium',
     images: [
@@ -232,7 +226,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q33',
     examQuestionNumber: '33 of 33',
     sessionId: 's09',
-    day: 5,
     title: 'NumPy Matrix Indexing, Slicing, Transpose & Product',
     difficulty: 'Medium',
     images: [
@@ -265,7 +258,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q21a',
     examQuestionNumber: '21 of 33 (Variant A)',
     sessionId: 's10',
-    day: 5,
     title: 'Derivative with Negative Power at x = 1',
     difficulty: 'Core',
     images: [
@@ -293,7 +285,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q21b',
     examQuestionNumber: '21/22 of 33 (Variant B)',
     sessionId: 's10',
-    day: 5,
     title: 'Quotient Rule Derivative at x = 2',
     difficulty: 'Hard',
     images: [
@@ -326,7 +317,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q23a',
     examQuestionNumber: '23 of 33 (Variant A)',
     sessionId: 's10',
-    day: 5,
     title: 'Exponential Chain Rule Derivative at x = 0',
     difficulty: 'Core',
     images: [
@@ -351,12 +341,11 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     tags: ['exponential-derivative', 'chain-rule'],
   },
 
-  // ================= DAY 6: SESSIONS 11 & 12 =================
+  
   {
     id: 'q23b',
     examQuestionNumber: '23/24 of 33 (Variant B)',
     sessionId: 's11',
-    day: 6,
     title: 'Evaluate Multivariable Gradient ∇f(1, 2)',
     difficulty: 'Core',
     images: [
@@ -389,7 +378,6 @@ export const PRACTICE_PROBLEMS_PART_2: PracticeProblem[] = [
     id: 'q24',
     examQuestionNumber: '24 of 33',
     sessionId: 's11',
-    day: 6,
     title: 'Loss Gradient & One Gradient Descent Step',
     difficulty: 'Medium',
     images: [

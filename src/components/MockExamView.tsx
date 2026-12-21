@@ -1,210 +1,156 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  AlertCircle,
+  AlertTriangle,
+  Award,
   CheckCircle2,
-  Clock,
-  Flame,
-  Pause,
-  Play,
+  ClipboardCheck,
+  Filter,
   RotateCcw,
-  Timer,
+  Shuffle,
 } from 'lucide-react';
-import { PRACTICE_PROBLEMS } from '../data/practiceProblems';
-import { ProblemStatus } from '../types';
+import { PracticeProblem, ProblemSourcePaper, ProblemStatus } from '../types';
+import { SESSIONS } from '../data/sessions';
 import { ProblemCard } from './ProblemCard';
 
 interface MockExamViewProps {
+  problems: PracticeProblem[];
   getProblemStatus: (id: string) => ProblemStatus;
   setProblemStatus: (id: string, status: ProblemStatus) => void;
 }
 
-type PoolMode =
-  | 'hard_plus_flagged'
-  | 'medium_hard_flagged'
-  | 'almost_or_flagged'
-  | 'flagged_only'
-  | 'all_29';
+type PaperFilter = 'all' | ProblemSourcePaper;
+type StatusFilter = 'all' | 'weak_spots' | 'unseen' | 'hard_only';
 
-const FOUR_HOURS_SEC = 4 * 60 * 60;
-
-function formatSeconds(sec: number): string {
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = sec % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 export const MockExamView: React.FC<MockExamViewProps> = ({
+  problems,
   getProblemStatus,
   setProblemStatus,
 }) => {
-  const [timedMode, setTimedMode] = useState<boolean>(true);
-  const [timerRunning, setTimerRunning] = useState<boolean>(false);
-  const [secondsLeft, setSecondsLeft] = useState<number>(FOUR_HOURS_SEC);
-  const [poolMode, setPoolMode] = useState<PoolMode>('hard_plus_flagged');
+  const [paperFilter, setPaperFilter] = useState<PaperFilter>('all');
+  const [sessionFilter, setSessionFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null);
+  const [sampleLimit, setSampleLimit] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!timedMode || !timerRunning) return;
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [timedMode, timerRunning]);
+  const stats = useMemo(() => {
+    let mastered = 0;
+    let almostThere = 0;
+    let needsReview = 0;
+    let unseen = 0;
+    for (const p of problems) {
+      const st = getProblemStatus(p.id);
+      if (st === 'mastered') mastered++;
+      else if (st === 'almost_there') almostThere++;
+      else if (st === 'needs_review') needsReview++;
+      else unseen++;
+    }
+    return { total: problems.length, mastered, almostThere, needsReview, unseen };
+  }, [problems, getProblemStatus]);
 
-  const flaggedIds = useMemo(
-    () =>
-      new Set(
-        PRACTICE_PROBLEMS.filter((p) => getProblemStatus(p.id) === 'needs_review').map(
-          (p) => p.id
-        )
-      ),
-    [getProblemStatus]
-  );
-
-  const almostIds = useMemo(
-    () =>
-      new Set(
-        PRACTICE_PROBLEMS.filter((p) => getProblemStatus(p.id) === 'almost_there').map(
-          (p) => p.id
-        )
-      ),
-    [getProblemStatus]
-  );
-
-  const mockProblems = useMemo(() => {
-    return PRACTICE_PROBLEMS.filter((p) => {
-      const isFlagged = flaggedIds.has(p.id);
-      const isAlmost = almostIds.has(p.id);
-      if (poolMode === 'flagged_only') return isFlagged;
-      if (poolMode === 'almost_or_flagged') return isFlagged || isAlmost;
-      if (poolMode === 'hard_plus_flagged') return p.difficulty === 'Hard' || isFlagged;
-      if (poolMode === 'medium_hard_flagged')
-        return p.difficulty === 'Hard' || p.difficulty === 'Medium' || isFlagged;
+  const baseFiltered = useMemo(() => {
+    return problems.filter((p) => {
+      if (paperFilter !== 'all' && p.sourcePaper !== paperFilter) return false;
+      if (sessionFilter !== 'all' && p.sessionId !== sessionFilter) return false;
+      const st = getProblemStatus(p.id);
+      if (statusFilter === 'weak_spots') return st === 'needs_review' || st === 'almost_there';
+      if (statusFilter === 'unseen') return st === 'unseen';
+      if (statusFilter === 'hard_only') return p.difficulty === 'Hard';
       return true;
     });
-  }, [poolMode, flaggedIds, almostIds]);
+  }, [problems, paperFilter, sessionFilter, statusFilter, getProblemStatus]);
 
-  const masteredInPool = mockProblems.filter((p) => getProblemStatus(p.id) === 'mastered').length;
-  const flaggedInPool = mockProblems.filter((p) => getProblemStatus(p.id) === 'needs_review').length;
+  const displayedProblems = useMemo(() => {
+    const byId = new Map(baseFiltered.map((p) => [p.id, p]));
+    let list = shuffledIds
+      ? shuffledIds.map((id) => byId.get(id)).filter((p): p is PracticeProblem => Boolean(p))
+      : baseFiltered;
+    if (shuffledIds && list.length === 0 && baseFiltered.length > 0) {
+      list = baseFiltered;
+    }
+    if (sampleLimit !== null && list.length > sampleLimit) {
+      return list.slice(0, sampleLimit);
+    }
+    return list;
+  }, [baseFiltered, shuffledIds, sampleLimit]);
+
+  const buildMixedQuiz = (limit: number | null) => {
+    setShuffledIds(shuffleArray(baseFiltered.map((p) => p.id)));
+    setSampleLimit(limit);
+  };
+
+  const resetToOrdered = () => {
+    setShuffledIds(null);
+    setSampleLimit(null);
+  };
+
+  const masteryPct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      {/* Banner + Controls */}
-      <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-white via-indigo-50/40 to-rose-50/40 p-5 sm:p-6 shadow-xs">
+      {/* Banner */}
+      <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-white via-indigo-50/40 to-sky-50/60 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800 border border-rose-200">
-              <Flame className="h-3.5 w-3.5" />
-              Day 7 • Mock Exam & Weak Spots
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800 border border-indigo-200 mb-2">
+              <ClipboardCheck className="h-3.5 w-3.5" />
+              Practice Exam Studio • {stats.total} Questions Across 3 Exam Papers + Warm-Ups
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              WiseFlow Exam Simulation
+              Comprehensive Practice Exams
             </h1>
-            <p className="text-sm text-slate-600 max-w-2xl">
-              Practice under real 4-hour exam constraints (manual calculation + scientific calculator only, no Python!). Pulls the hardest practice problems plus every question you flagged as{' '}
-              <span className="text-amber-700 font-semibold">Needs Review</span>.
+            <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+              Test yourself across the full course without rushing. Filter by exam paper, pick a
+              specific subject, target your weak spots, or generate a shuffled mixed mock exam.
+              Try solving with only your notes + calculator before checking the answer!
             </p>
           </div>
 
-          {/* Timer Widget */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 min-w-[240px] shadow-2xs">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Timer className="h-3.5 w-3.5 text-indigo-600" />
-                Exam Clock
-              </span>
-              <div className="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setTimedMode(true)}
-                  className={`rounded-md px-2 py-1 font-medium cursor-pointer ${
-                    timedMode ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Timed 4h
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTimedMode(false);
-                    setTimerRunning(false);
-                  }}
-                  className={`rounded-md px-2 py-1 font-medium cursor-pointer ${
-                    !timedMode ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Untimed
-                </button>
-              </div>
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-right shadow-2xs">
+            <div className="text-xs text-slate-500 font-medium">Exam Bank Mastery</div>
+            <div className="text-2xl font-bold text-emerald-600">{masteryPct}%</div>
+            <div className="text-[11px] text-slate-500">
+              {stats.mastered} got it • {stats.almostThere} almost • {stats.needsReview} need
+              practice
             </div>
-
-            {timedMode ? (
-              <div className="space-y-2.5">
-                <div
-                  className={`font-mono text-2xl font-bold tracking-tight ${
-                    secondsLeft < 900 ? 'text-rose-600' : 'text-slate-900'
-                  }`}
-                >
-                  {formatSeconds(secondsLeft)}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setTimerRunning((r) => !r)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
-                  >
-                    {timerRunning ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5" /> Pause
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5" /> Start
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTimerRunning(false);
-                      setSecondsLeft(FOUR_HOURS_SEC);
-                    }}
-                    className="inline-flex items-center justify-center rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer"
-                    title="Reset 4h timer"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 text-sm text-emerald-700 font-medium py-2">
-                <Clock className="h-4 w-4" />
-                Untimed deep-practice mode active
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Question Pool Selector & Live Stats */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+        {/* Paper & Topic Filters */}
+        <div className="mt-5 space-y-3 border-t border-slate-200/80 pt-4">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">
+              <Filter className="h-3.5 w-3.5" />
+              Exam Paper:
+            </span>
             {(
               [
-                ['hard_plus_flagged', 'Hardest + Need Practice'],
-                ['almost_or_flagged', `Almost There + Need Practice (${almostIds.size + flaggedIds.size})`],
-                ['medium_hard_flagged', 'Medium & Hard + Flagged'],
-                ['flagged_only', `Need Practice Only (${flaggedIds.size})`],
-                ['all_29', `Full 29-Problem Exam`],
-              ] as [PoolMode, string][]
-            ).map(([mode, label]) => (
+                ['all', 'All Papers'],
+                ['paper39', 'Paper 39 (Original)'],
+                ['paper36', 'Paper 36 (New)'],
+                ['paper64', 'Paper 64 (New)'],
+                ['warmup', 'Starter Warm-Ups'],
+              ] as [PaperFilter, string][]
+            ).map(([val, label]) => (
               <button
-                key={mode}
+                key={val}
                 type="button"
-                onClick={() => setPoolMode(mode)}
+                onClick={() => {
+                  setPaperFilter(val);
+                  resetToOrdered();
+                }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition cursor-pointer ${
-                  poolMode === mode
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400'
+                  paperFilter === val
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {label}
@@ -212,36 +158,112 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
-            <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-              <CheckCircle2 className="h-3.5 w-3.5" /> {masteredInPool}/{mockProblems.length} Mastered
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">
+              Focus:
             </span>
-            <span className="inline-flex items-center gap-1 text-amber-700 font-semibold">
-              <AlertCircle className="h-3.5 w-3.5" /> {flaggedInPool} Flagged
-            </span>
+            {(
+              [
+                ['all', `All Matching (${baseFiltered.length})`],
+                ['weak_spots', `Weak Spots (${stats.needsReview + stats.almostThere})`],
+                ['hard_only', 'Hard Problems'],
+                ['unseen', `Not Tried (${stats.unseen})`],
+              ] as [StatusFilter, string][]
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(val);
+                  resetToOrdered();
+                }}
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold border transition cursor-pointer ${
+                  statusFilter === val
+                    ? val === 'weak_spots'
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
+                      : val === 'hard_only'
+                      ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                      : 'bg-slate-800 text-white border-slate-800 shadow-2xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                {val === 'weak_spots' && <AlertTriangle className="h-3.5 w-3.5" />}
+                {label}
+              </button>
+            ))}
+
+            <select
+              value={sessionFilter}
+              onChange={(e) => {
+                setSessionFilter(e.target.value);
+                resetToOrdered();
+              }}
+              aria-label="Filter by subject"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Subjects (01–11)</option>
+              {SESSIONS.filter((s) => s.id !== 's12').map((s) => (
+                <option key={s.id} value={s.id}>
+                  S{s.number}: {s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Quiz Generator Bar */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => buildMixedQuiz(15)}
+              disabled={baseFiltered.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-purple-300 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-800 hover:bg-purple-100 disabled:opacity-50 transition cursor-pointer"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              Shuffle 15-Question Quick Quiz
+            </button>
+            <button
+              type="button"
+              onClick={() => buildMixedQuiz(29)}
+              disabled={baseFiltered.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-50 transition cursor-pointer"
+            >
+              <Award className="h-3.5 w-3.5" />
+              Shuffled 29-Q Mock Exam
+            </button>
+            {(shuffledIds !== null || sampleLimit !== null) && (
+              <button
+                type="button"
+                onClick={resetToOrdered}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Back to Full Ordered List ({baseFiltered.length})
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {/* Problem List */}
-      {mockProblems.length === 0 ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-          <div className="text-lg font-semibold text-slate-900">No Flagged Weak Spots Remaining!</div>
-          <p className="mt-1 text-sm text-slate-600">
-            Switch to &ldquo;Hardest + Flagged&rdquo; or &ldquo;Full 29-Problem Exam&rdquo; above to simulate the full test.
+      {displayedProblems.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+          <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500 mb-3" />
+          <p className="text-base font-semibold text-slate-900">
+            No problems match this exact filter combination.
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Try switching back to &ldquo;All Papers&rdquo; or &ldquo;All Matching&rdquo;.
           </p>
         </div>
       ) : (
         <div className="space-y-5">
-          {mockProblems.map((problem, idx) => (
+          {displayedProblems.map((p, i) => (
             <ProblemCard
-              key={problem.id}
-              problem={problem}
-              status={getProblemStatus(problem.id)}
+              key={p.id}
+              problem={p}
+              indexLabel={`Exam #${i + 1}`}
+              status={getProblemStatus(p.id)}
               onStatusChange={setProblemStatus}
-              showScratchpad
-              indexLabel={`Mock #${idx + 1}`}
             />
           ))}
         </div>

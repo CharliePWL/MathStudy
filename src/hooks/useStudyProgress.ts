@@ -6,13 +6,11 @@ const STORAGE_KEY = 'mse1_study_progress_v1';
 interface StoredProgress {
   problemStatus: Record<string, ProblemStatus>;
   sessionReviewed: Record<string, boolean>;
-  dayChecklist: Record<number, boolean>;
 }
 
 const DEFAULT_PROGRESS: StoredProgress = {
   problemStatus: {},
   sessionReviewed: {},
-  dayChecklist: {},
 };
 
 function loadProgress(): StoredProgress {
@@ -23,7 +21,6 @@ function loadProgress(): StoredProgress {
     return {
       problemStatus: parsed.problemStatus ?? {},
       sessionReviewed: parsed.sessionReviewed ?? {},
-      dayChecklist: parsed.dayChecklist ?? {},
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -71,21 +68,6 @@ export function useStudyProgress() {
     }));
   }, []);
 
-  const isDayCompleted = useCallback(
-    (day: number): boolean => Boolean(progress.dayChecklist[day]),
-    [progress.dayChecklist]
-  );
-
-  const toggleDayCompleted = useCallback((day: number) => {
-    setProgress((prev) => ({
-      ...prev,
-      dayChecklist: {
-        ...prev.dayChecklist,
-        [day]: !prev.dayChecklist[day],
-      },
-    }));
-  }, []);
-
   const resetAllProgress = useCallback(() => {
     setProgress(DEFAULT_PROGRESS);
   }, []);
@@ -96,8 +78,6 @@ export function useStudyProgress() {
     setProblemStatus,
     isSessionReviewed,
     toggleSessionReviewed,
-    isDayCompleted,
-    toggleDayCompleted,
     resetAllProgress,
   };
 }

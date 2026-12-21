@@ -11,7 +11,11 @@ export type VisualDiagramId =
   | 'wt-tree-probability'
   | 'wt-outliers-numberline'
   | 'wt-derivative-tangent'
-  | 'wt-gradient-hill';
+  | 'wt-gradient-hill'
+  | 'p36-log-graph'
+  | 'wt-rational-asymptote'
+  | 'wt-normal-vs-skewed'
+  | 'wt-independence-bars';
 
 export interface KhanLink {
   title: string;
@@ -49,7 +53,6 @@ export interface SessionData {
   week: string;
   title: string;
   courseUrl: string;
-  day: number;
   overview: string;
   keyConcepts: string[];
   learningObjectives: string[];
@@ -71,11 +74,13 @@ export interface SolutionStep {
   content: string;
 }
 
+export type ProblemSourcePaper = 'warmup' | 'paper39' | 'paper36' | 'paper64';
+
 export interface PracticeProblem {
   id: string;
   examQuestionNumber: string;
   sessionId: string;
-  day: number;
+  sourcePaper?: ProblemSourcePaper;
   title: string;
   difficulty: Difficulty;
   images: PracticeImageRef[];
@@ -90,12 +95,3 @@ export interface PracticeProblem {
   khanLinks?: KhanLink[];
 }
 
-export interface StudyDay {
-  day: number;
-  title: string;
-  subtitle: string;
-  type: 'core' | 'mock' | 'final';
-  estimatedHours: number;
-  sessionIds: string[];
-  goals: string[];
-}

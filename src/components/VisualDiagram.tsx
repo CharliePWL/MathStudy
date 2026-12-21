@@ -548,22 +548,205 @@ const GradientHillDiagram: React.FC = () => (
   </div>
 );
 
+const P36LogGraphDiagram: React.FC = () => {
+  // f(x) = log10((3x + 2)/8) for x in [0, 7]
+  const pts: string[] = [];
+  for (let x = -0.35; x <= 7.05; x += 0.25) {
+    const inside = (3 * x + 2) / 8;
+    if (inside > 0) {
+      const y = Math.log10(inside);
+      const sx = 45 + (x + 2) * 35; // x=-2..7 -> sx=45..360
+      const sy = 135 - y * 100; // y=-1..1 -> sy=235..35
+      if (sy >= 12 && sy <= 248) {
+        pts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+      }
+    }
+  }
+  const axisY = 135; // y=0
+  const axisX = 45 + 2 * 35; // x=0 -> 115
+
+  return (
+    <div className="my-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+      <div className="text-xs font-medium text-slate-600 mb-2">
+        Graph of f(x) (x-axis: -2 to 7, crossing at (2, 0))
+      </div>
+      <svg viewBox="0 0 380 260" className="w-full max-w-md mx-auto block select-none bg-white rounded-lg border border-slate-200">
+        {[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7].map((gx) => {
+          const sx = 45 + (gx + 2) * 35;
+          return (
+            <line
+              key={`gx-${gx}`}
+              x1={sx}
+              y1="15"
+              x2={sx}
+              y2="245"
+              stroke={gx === 0 ? '#64748b' : '#e2e8f0'}
+              strokeWidth={gx === 0 ? 1.5 : 1}
+            />
+          );
+        })}
+        {[-1, -0.5, 0, 0.5, 1].map((gy) => {
+          const sy = 135 - gy * 100;
+          return (
+            <line
+              key={`gy-${gy}`}
+              x1="25"
+              y1={sy}
+              x2="365"
+              y2={sy}
+              stroke={gy === 0 ? '#64748b' : '#e2e8f0'}
+              strokeWidth={gy === 0 ? 1.5 : 1}
+            />
+          );
+        })}
+        {[-2, 0, 2, 4, 6].map((lx) => (
+          <text key={`lx-${lx}`} x={45 + (lx + 2) * 35} y={axisY + 15} fontSize="11" fill="#475569" textAnchor="middle">
+            {lx}
+          </text>
+        ))}
+        {[-1, -0.5, 0.5, 1].map((ly) => (
+          <text key={`ly-${ly}`} x={axisX - 8} y={135 - ly * 100 + 4} fontSize="11" fill="#475569" textAnchor="end">
+            {ly}
+          </text>
+        ))}
+        <polyline fill="none" stroke="#be123c" strokeWidth="2.6" points={pts.join(' ')} />
+        <circle cx={45 + (2 + 2) * 35} cy={axisY} r="4.5" fill="#dc2626" stroke="#ffffff" strokeWidth="1.5" />
+        <text x={45 + 4 * 35 + 8} y={axisY - 9} fontSize="11" fontWeight="700" fill="#dc2626">
+          (2, 0)
+        </text>
+      </svg>
+    </div>
+  );
+};
+
+const RationalAsymptoteDiagram: React.FC = () => (
+  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+    <svg viewBox="0 0 520 155" className="w-full max-w-xl mx-auto block select-none">
+      <rect x="12" y="18" width="236" height="120" rx="10" fill="#fef2f2" stroke="#ef4444" strokeWidth="1.7" />
+      <text x="130" y="40" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#b91c1c">
+        DOMAIN = Allowed INPUTS (x)
+      </text>
+      <text x="130" y="64" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">
+        g(x) = 3 / (−2x + 6) + 4
+      </text>
+      <text x="130" y="88" textAnchor="middle" fontSize="11.5" fill="#334155">
+        Bottom cannot equal 0:
+      </text>
+      <text x="130" y="112" textAnchor="middle" fontSize="13" fontWeight="800" fill="#dc2626">
+        −2x + 6 = 0 → x ≠ 3
+      </text>
+
+      <rect x="272" y="18" width="236" height="120" rx="10" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.7" />
+      <text x="390" y="40" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#047857">
+        RANGE = Possible OUTPUTS (y)
+      </text>
+      <text x="390" y="64" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">
+        3 / (−2x + 6) can NEVER be 0!
+      </text>
+      <text x="390" y="88" textAnchor="middle" fontSize="11.5" fill="#334155">
+        So (non-zero fraction) + 4 ≠ 4:
+      </text>
+      <text x="390" y="112" textAnchor="middle" fontSize="13" fontWeight="800" fill="#047857">
+        Range = ℝ \ &#123;4&#125;
+      </text>
+    </svg>
+  </div>
+);
+
+const NormalVsSkewedDiagram: React.FC = () => (
+  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+    <svg viewBox="0 0 540 140" className="w-full max-w-xl mx-auto block select-none">
+      {/* Normal Bell */}
+      <rect x="10" y="14" width="164" height="114" rx="10" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.6" />
+      <text x="92" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">
+        NORMAL (Bell Curve)
+      </text>
+      <path d="M 24 102 C 48 102, 62 44, 92 44 C 122 44, 136 102, 160 102" fill="rgba(16,185,129,0.22)" stroke="#059669" strokeWidth="2.3" />
+      <text x="92" y="119" textAnchor="middle" fontSize="10" fontWeight="700" fill="#065f46">
+        68.3% inside ±1 SD
+      </text>
+
+      {/* Flat / Multimodal */}
+      <rect x="188" y="14" width="164" height="114" rx="10" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1.6" />
+      <text x="270" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill="#b45309">
+        NOT NORMAL (Flat/Gaps)
+      </text>
+      {[204, 214, 224, 234, 244, 276, 286, 296, 306, 316, 326, 336].map((cx) => (
+        <circle key={cx} cx={cx} cy="82" r="3.5" fill="#d97706" />
+      ))}
+      <line x1="200" y1="98" x2="340" y2="98" stroke="#92400e" strokeWidth="1.5" />
+      <text x="270" y="119" textAnchor="middle" fontSize="10" fontWeight="700" fill="#92400e">
+        Every value appears once!
+      </text>
+
+      {/* Right Skewed */}
+      <rect x="366" y="14" width="164" height="114" rx="10" fill="#fef2f2" stroke="#ef4444" strokeWidth="1.6" />
+      <text x="448" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill="#b91c1c">
+        RIGHT-SKEWED (Outliers)
+      </text>
+      <path d="M 380 102 C 392 42, 412 42, 434 84 C 455 100, 495 102, 518 102" fill="rgba(239,68,68,0.18)" stroke="#dc2626" strokeWidth="2.3" />
+      <text x="448" y="119" textAnchor="middle" fontSize="10" fontWeight="700" fill="#991b1b">
+        Mean pulled right of Median!
+      </text>
+    </svg>
+  </div>
+);
+
+const IndependenceBarsDiagram: React.FC = () => (
+  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+    <svg viewBox="0 0 520 138" className="w-full max-w-xl mx-auto block select-none">
+      <text x="14" y="20" fontSize="11" fontWeight="800" fill="#475569">
+        ARE A &amp; B INDEPENDENT? COMPARE P(A | B) AGAINST OVERALL P(A):
+      </text>
+      <rect x="14" y="32" width="236" height="92" rx="10" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.6" />
+      <text x="132" y="54" textAnchor="middle" fontSize="12" fontWeight="800" fill="#047857">
+        P(A | B) = P(A)  →  INDEPENDENT
+      </text>
+      <text x="132" y="78" textAnchor="middle" fontSize="11" fill="#334155">
+        Knowing B happened does NOT change
+      </text>
+      <text x="132" y="96" textAnchor="middle" fontSize="11" fill="#334155">
+        the probability of A at all!
+      </text>
+
+      <rect x="270" y="32" width="236" height="92" rx="10" fill="#fef2f2" stroke="#ef4444" strokeWidth="1.6" />
+      <text x="388" y="54" textAnchor="middle" fontSize="12" fontWeight="800" fill="#b91c1c">
+        P(A | B) ≠ P(A)  →  NOT INDEPENDENT
+      </text>
+      <text x="388" y="78" textAnchor="middle" fontSize="11" fill="#334155">
+        Example (Paper 64 Q13):
+      </text>
+      <text x="388" y="98" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#991b1b">
+        P(Grades|Rural)=38.3% ≠ P(Grades)=51.7%
+      </text>
+    </svg>
+  </div>
+);
+
 export const VisualDiagram: React.FC<VisualDiagramProps> = ({ id }) => {
   switch (id) {
     case 'q02-log-graph':
       return <LogGraphDiagram />;
+    case 'p36-log-graph':
+      return <P36LogGraphDiagram />;
     case 'q12-nested-venn':
       return <NestedVennDiagram />;
     case 'q13-three-venn':
       return <ThreeCircleVennDiagram />;
     case 'wt-function-machine':
       return <FunctionMachineDiagram />;
+    case 'wt-rational-asymptote':
+      return <RationalAsymptoteDiagram />;
     case 'wt-set-ops':
       return <SetOpsDiagram />;
     case 'wt-tree-probability':
       return <TreeProbabilityDiagram />;
+    case 'wt-independence-bars':
+      return <IndependenceBarsDiagram />;
     case 'wt-outliers-numberline':
       return <OutliersNumberlineDiagram />;
+    case 'wt-normal-vs-skewed':
+      return <NormalVsSkewedDiagram />;
     case 'wt-derivative-tangent':
       return <DerivativeTangentDiagram />;
     case 'wt-gradient-hill':

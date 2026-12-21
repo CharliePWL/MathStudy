@@ -6,6 +6,7 @@ import {
   Compass,
   Download,
   FileText,
+  Filter,
   HelpCircle,
   Lightbulb,
   Printer,
@@ -15,8 +16,11 @@ import {
 } from 'lucide-react';
 import { ALL_LEARNING_PROBLEMS, PRACTICE_PROBLEMS } from '../data/practiceProblems';
 import { SESSIONS } from '../data/sessions';
+import { ProblemSourcePaper } from '../types';
 import { LinearAlgebraMatrixGuide } from './LinearAlgebraMatrixGuide';
 import { CalculusRescueGuide } from './CalculusRescueGuide';
+import { StatisticsGuide } from './StatisticsGuide';
+import { LinearAlgebraExtrasGuide } from './LinearAlgebraExtrasGuide';
 import { ExamCheatSummary } from './ExamCheatSummary';
 import { KatexBlock, MathText } from './MathText';
 import { VisualDiagram } from './VisualDiagram';
@@ -28,8 +32,18 @@ const DIFFICULTY_LABELS: Record<'Core' | 'Medium' | 'Hard', string> = {
   Hard: 'Challenge',
 };
 
+const SOURCE_BADGES: Record<ProblemSourcePaper, { label: string; style: string }> = {
+  warmup: { label: 'Warm-Up', style: 'bg-teal-50 text-teal-700 border-teal-200' },
+  paper39: { label: 'Paper 39', style: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  paper36: { label: 'Paper 36', style: 'bg-purple-50 text-purple-700 border-purple-200' },
+  paper64: { label: 'Paper 64', style: 'bg-sky-50 text-sky-800 border-sky-200' },
+};
+
+type PaperFilter = 'all' | ProblemSourcePaper;
+
 export const NotesView: React.FC = () => {
   const [selectedSessionId, setSelectedSessionId] = useState<string>('all');
+  const [paperFilter, setPaperFilter] = useState<PaperFilter>('all');
   const [query, setQuery] = useState<string>('');
   const [showCheatSummary, setShowCheatSummary] = useState<boolean>(true);
   const [showSectionGuides, setShowSectionGuides] = useState<boolean>(true);
@@ -37,9 +51,24 @@ export const NotesView: React.FC = () => {
   const [showQuestions, setShowQuestions] = useState<boolean>(true);
   const [showVisualSketches, setShowVisualSketches] = useState<boolean>(true);
   const [showCalculusRescue, setShowCalculusRescue] = useState<boolean>(true);
-  const [includeWarmups, setIncludeWarmups] = useState<boolean>(false);
 
-  const problemsSource = includeWarmups ? ALL_LEARNING_PROBLEMS : PRACTICE_PROBLEMS;
+  const paperCounts = useMemo(() => {
+    const counts: Record<ProblemSourcePaper, number> = {
+      warmup: 0,
+      paper39: 0,
+      paper36: 0,
+      paper64: 0,
+    };
+    for (const p of ALL_LEARNING_PROBLEMS) {
+      if (p.sourcePaper) counts[p.sourcePaper]++;
+    }
+    return counts;
+  }, []);
+
+  const problemsSource = useMemo(() => {
+    if (paperFilter === 'all') return ALL_LEARNING_PROBLEMS;
+    return ALL_LEARNING_PROBLEMS.filter((p) => p.sourcePaper === paperFilter);
+  }, [paperFilter]);
 
   const visibleData = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -47,15 +76,20 @@ export const NotesView: React.FC = () => {
       .map((session) => {
         const sessionProblems = problemsSource.filter((p) => p.sessionId === session.id);
         if (!q) {
-          return { session, problems: sessionProblems, sectionMatched: true };
+          return {
+            session,
+            problems: sessionProblems,
+            sectionMatched: paperFilter === 'all' || sessionProblems.length > 0,
+          };
         }
         const sectionMatched =
-          session.title.toLowerCase().includes(q) ||
-          session.overview.toLowerCase().includes(q) ||
-          session.keyConcepts.some((c) => c.toLowerCase().includes(q)) ||
-          session.formulas.some(
-            (f) => f.title.toLowerCase().includes(q) || (f.note?.toLowerCase().includes(q) ?? false)
-          );
+          (paperFilter === 'all' || sessionProblems.length > 0) &&
+          (session.title.toLowerCase().includes(q) ||
+            session.overview.toLowerCase().includes(q) ||
+            session.keyConcepts.some((c) => c.toLowerCase().includes(q)) ||
+            session.formulas.some(
+              (f) => f.title.toLowerCase().includes(q) || (f.note?.toLowerCase().includes(q) ?? false)
+            ));
         const matchingProblems = sessionProblems.filter(
           (p) =>
             p.title.toLowerCase().includes(q) ||
@@ -71,13 +105,16 @@ export const NotesView: React.FC = () => {
         };
       })
       .filter((entry) => entry.sectionMatched);
-  }, [selectedSessionId, query, problemsSource]);
+  }, [selectedSessionId, paperFilter, query, problemsSource]);
+
+  const isFiltered =
+    selectedSessionId !== 'all' || paperFilter !== 'all' || query.trim() !== '';
 
   const triggerPdfDownload = (mode: 'current' | 'full') => {
     const runPrint = () => {
       const originalTitle = document.title;
       document.title =
-        mode === 'full' || selectedSessionId === 'all'
+        mode === 'full' || (selectedSessionId === 'all' && paperFilter === 'all')
           ? 'Charlies_Math_Site_Complete_Notes_and_Practice_Guide'
           : `Charlies_Math_Site_Section_${selectedSessionId.replace('s', '')}_Notes`;
       const restore = () => {
@@ -89,8 +126,9 @@ export const NotesView: React.FC = () => {
       window.setTimeout(restore, 5000);
     };
 
-    if (mode === 'full' && (selectedSessionId !== 'all' || query.trim() !== '')) {
+    if (mode === 'full' && isFiltered) {
       setSelectedSessionId('all');
+      setPaperFilter('all');
       setQuery('');
       setShowCheatSummary(true);
       setShowSectionGuides(true);
@@ -104,8 +142,6 @@ export const NotesView: React.FC = () => {
 
     runPrint();
   };
-
-  const isFiltered = selectedSessionId !== 'all' || query.trim() !== '';
 
   return (
     <div className="space-y-8">
@@ -123,7 +159,8 @@ export const NotesView: React.FC = () => {
             <p className="text-sm text-slate-600 leading-relaxed">
               Simple, plain-English notes for all {SESSIONS.length} sections plus complete
               &ldquo;How-To&rdquo; guides and step-by-step solutions for all{' '}
-              {PRACTICE_PROBLEMS.length} practice test problem sets (covering Questions 1–33).
+              {ALL_LEARNING_PROBLEMS.length} questions ({PRACTICE_PROBLEMS.length} exam problems
+              across Paper 39, Paper 36 &amp; Paper 64 plus {paperCounts.warmup} starter warm-ups).
             </p>
           </div>
 
@@ -135,7 +172,7 @@ export const NotesView: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-emerald-500 transition cursor-pointer"
               >
                 <Download className="h-4 w-4" />
-                {isFiltered ? 'Download Complete PDF (All 12)' : 'Download Notes as PDF'}
+                {isFiltered ? `Download Complete PDF (All ${SESSIONS.length})` : 'Download Notes as PDF'}
               </button>
               {isFiltered && (
                 <button
@@ -173,13 +210,42 @@ export const NotesView: React.FC = () => {
               onChange={(e) => setSelectedSessionId(e.target.value)}
               className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none cursor-pointer"
             >
-              <option value="all">All 12 Sections (Full PDF)</option>
+              <option value="all">All {SESSIONS.length} Sections (Full PDF)</option>
               {SESSIONS.map((s) => (
                 <option key={s.id} value={s.id}>
                   Section {s.number}: {s.title}
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">
+              <Filter className="h-3.5 w-3.5" />
+              Exam Paper:
+            </span>
+            {(
+              [
+                ['all', `All Sources (${ALL_LEARNING_PROBLEMS.length})`],
+                ['warmup', `Warm-Ups (${paperCounts.warmup})`],
+                ['paper39', `Paper 39 (${paperCounts.paper39})`],
+                ['paper36', `Paper 36 (${paperCounts.paper36})`],
+                ['paper64', `Paper 64 (${paperCounts.paper64})`],
+              ] as [PaperFilter, string][]
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setPaperFilter(val)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition cursor-pointer ${
+                  paperFilter === val
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
@@ -237,15 +303,6 @@ export const NotesView: React.FC = () => {
               />
               End-of-Sheet Calculus &amp; Gradients Rescue Guide
             </label>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={includeWarmups}
-                onChange={(e) => setIncludeWarmups(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-              />
-              Include Extra Warm-Ups (+7)
-            </label>
           </div>
         </div>
       </div>
@@ -302,12 +359,30 @@ export const NotesView: React.FC = () => {
       )}
 
       {/* Page-1 Emergency Exam Cheat Sheet */}
-      {showCheatSummary && !query.trim() && selectedSessionId === 'all' && <ExamCheatSummary />}
+      {showCheatSummary &&
+        !query.trim() &&
+        selectedSessionId === 'all' &&
+        paperFilter === 'all' && <ExamCheatSummary />}
 
       {/* Sections */}
       {visibleData.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500">
-          No notes or questions matched &ldquo;{query}&rdquo;. Clear the search box to show all 12 sections.
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500 space-y-3">
+          <p>
+            No notes or questions matched
+            {query.trim() ? <> &ldquo;{query}&rdquo;</> : ' the selected filters'}. Clear filters to
+            show all {SESSIONS.length} sections.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedSessionId('all');
+              setPaperFilter('all');
+              setQuery('');
+            }}
+            className="inline-flex items-center rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer"
+          >
+            Reset Filters
+          </button>
         </div>
       ) : (
         <div className="space-y-10">
@@ -357,12 +432,16 @@ export const NotesView: React.FC = () => {
                 )}
               </div>
 
-              {/* Linear Algebra Top Visual Cheat Grid */}
+              {/* Linear Algebra & Statistics Visual Guides */}
+              {showSectionGuides && session.id === 's06' && <StatisticsGuide />}
               {showSectionGuides && session.id === 's07' && <LinearAlgebraMatrixGuide />}
+              {showSectionGuides && (session.id === 's08' || session.id === 's09') && (
+                <LinearAlgebraExtrasGuide />
+              )}
 
               {/* WiseFlow Exam Traps Visual Card for Section 12 */}
               {showSectionGuides && showVisualSketches && session.id === 's12' && (
-                <WhiteboardCard id="s12" label="Exam-Day Box Traps Visual" />
+                <WhiteboardCard id="s12" label="Exam Box Traps Visual" />
               )}
 
               {/* Intuitive Section Walkthrough & Notes */}
@@ -498,6 +577,13 @@ export const NotesView: React.FC = () => {
                               <span className="rounded-md bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800 border border-indigo-200">
                                 {problem.examQuestionNumber}
                               </span>
+                              {problem.sourcePaper && (
+                                <span
+                                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold border ${SOURCE_BADGES[problem.sourcePaper].style}`}
+                                >
+                                  {SOURCE_BADGES[problem.sourcePaper].label}
+                                </span>
+                              )}
                               <span className="rounded-md bg-white px-2 py-0.5 text-xs font-medium text-slate-600 border border-slate-200">
                                 {DIFFICULTY_LABELS[problem.difficulty]}
                               </span>

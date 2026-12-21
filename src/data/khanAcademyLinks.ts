@@ -7,75 +7,75 @@ const KA = {
   },
   compositions: {
     title: 'Evaluating composite functions',
-    url: 'https://www.khanacademy.org/math/algebra2/x2fc7b031f3ba5967:transformations/x2fc7b031f3ba5967:compositions/v/evaluating-composite-functions',
+    url: 'https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:composite/x9e81a4f98389efdf:composing/v/evaluating-composite-functions',
   },
   logIntro: {
     title: 'Intro to logarithms',
     url: 'https://www.khanacademy.org/math/algebra2/x2ec2f6f830c9fb89:logs/x2ec2f6f830c9fb89:log-intro/v/logarithms',
   },
   logUnit: {
-    title: 'Logarithms unit (equations & graphs)',
-    url: 'https://www.khanacademy.org/math/algebra2/x2fc7b031f3ba5967:logarithms',
+    title: 'Graphing logarithmic functions',
+    url: 'https://www.khanacademy.org/math/algebra2/x2ec2f6f830c9fb89:transformations/x2ec2f6f830c9fb89:log-graphs/v/graphing-logarithmic-functions-1',
   },
   solveExpLog: {
     title: 'Solving exponential equations with logarithms',
-    url: 'https://www.khanacademy.org/math/algebra2/x2fc7b031f3ba5967:eq/x2fc7b031f3ba5967:solve-exp-by-taking-log/v/solving-exponential-equations-with-logarithms',
+    url: 'https://www.khanacademy.org/math/algebra2/x2ec2f6f830c9fb89:logs/x2ec2f6f830c9fb89:exp-eq-log/v/solving-exponential-equations-using-logarithms-base-10',
   },
   binarySystem: {
     title: 'The binary number system',
-    url: 'https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information/xcae6f4a7ff015e7d:v/the-binary-number-system',
+    url: 'https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information/xcae6f4a7ff015e7d:binary-numbers/v/the-binary-number-system',
   },
   decToBin: {
     title: 'Converting decimal numbers to binary',
-    url: 'https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information/xcae6f4a7ff015e7d:v/converting-decimal-numbers-to-binary',
+    url: 'https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information/xcae6f4a7ff015e7d:binary-numbers/v/converting-decimal-numbers-to-binary',
   },
   hexNumbers: {
-    title: 'Hexadecimal numbers',
-    url: 'https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information/xcae6f4a7ff015e7d:hexadecimal-numbers/a/hexadecimal-numbers',
+    title: 'Hexadecimal number system',
+    url: 'https://www.khanacademy.org/math/algebra-home/alg-intro-to-algebra/algebra-alternate-number-bases/v/hexadecimal-number-system',
   },
   setUnionIntersection: {
     title: 'Intersection and union of sets',
     url: 'https://www.khanacademy.org/math/statistics-probability/probability-library/basic-set-ops/v/intersection-and-union-of-sets',
   },
   vennAddition: {
-    title: 'Venn diagrams and the addition rule',
-    url: 'https://www.khanacademy.org/math/statistics-probability/probability-library/basic-set-ops/v/venn-diagrams-and-the-addition-rule',
+    title: 'Addition rule for probability',
+    url: 'https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb/x9e81a4f98389efdf:addition-rule-prob-precalc/v/addition-rule-for-probability',
   },
   combinationsIntro: {
     title: 'Intro to combinations',
-    url: 'https://www.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations/combinations-lib/v/introduction-to-combinations',
+    url: 'https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb/x9e81a4f98389efdf:combinations/v/introduction-to-combinations',
   },
   permutationsFormula: {
     title: 'Permutation formula & counting',
-    url: 'https://www.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations/permutation-lib/v/permutation-formula',
+    url: 'https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb/x9e81a4f98389efdf:combinatorics-precalc/v/permutation-formula',
   },
   countingUnit: {
-    title: 'Counting, permutations & combinations',
-    url: 'https://www.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations',
+    title: 'Counting outcomes (Fundamental Counting Principle)',
+    url: 'https://www.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations/counting-principle/v/counting-outcomes-flower-pots',
   },
   compoundIndependent: {
     title: 'Compound probability of independent events',
-    url: 'https://www.khanacademy.org/math/ap-statistics/probability-ap/probability-multiplication-rule/v/compound-probability-of-independent-events',
+    url: 'https://www.khanacademy.org/math/statistics-probability/probability-library/independent-dependent-probability/v/compound-probability-of-independent-events',
   },
   conditionalProb: {
     title: 'Calculating conditional probability',
-    url: 'https://www.khanacademy.org/math/statistics-probability/probability-library/conditional-probability-library/v/calculating-conditional-probability',
+    url: 'https://www.khanacademy.org/math/statistics-probability/probability-library/conditional-probability-independence/v/calculating-conditional-probability',
   },
   bayesVisual: {
-    title: "Bayes' Theorem visualized",
-    url: 'https://www.khanacademy.org/math/ap-statistics/probability-ap/stats-conditional-probability/v/bayes-theorem-visualized',
+    title: "Conditional probability with Bayes' Theorem",
+    url: 'https://www.khanacademy.org/math/statistics-probability/probability-library/conditional-probability-independence/v/conditional-probability-with-bayes-theorem',
   },
   spreadVarStd: {
     title: 'Range, variance & standard deviation',
-    url: 'https://www.khanacademy.org/math/probability/descriptive-statistics/variance_std_deviation/v/range-variance-and-standard-deviation',
+    url: 'https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data/variance-standard-deviation-population/v/range-variance-and-standard-deviation-as-measures-of-dispersion',
   },
   sampleVariance: {
     title: 'Sample variance (dividing by n - 1)',
     url: 'https://www.khanacademy.org/math/ap-statistics/summarizing-quantitative-data-ap/measuring-spread-quantitative/v/sample-variance',
   },
   iqrOutliers: {
-    title: 'Identifying outliers with the 1.5×IQR rule',
-    url: 'https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data/box-plots-qa/a/identifying-outliers-with-the-15iqr-rule',
+    title: 'Judging outliers in a dataset (IQR rule)',
+    url: 'https://www.khanacademy.org/math/ap-statistics/summarizing-quantitative-data-ap/stats-box-whisker-plots/v/judging-outliers-in-a-dataset',
   },
   rref: {
     title: 'Matrices: Reduced row echelon form',
@@ -83,7 +83,7 @@ const KA = {
   },
   linearComboSpan: {
     title: 'Linear combinations and span',
-    url: 'https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/linear-combinations-and-spans/v/linear-combinations-and-span',
+    url: 'https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/linear-combinations/v/linear-combinations-and-span',
   },
   parametricLines: {
     title: 'Parametric representations of lines',
@@ -91,7 +91,7 @@ const KA = {
   },
   linearIndependence: {
     title: 'Introduction to linear independence',
-    url: 'https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/linear-independence/v/introduction-to-linear-independence',
+    url: 'https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/linear-independent-comb/v/introduction-to-linear-independence',
   },
   matrixMultiply: {
     title: 'Multiplying a matrix by a matrix',
@@ -110,8 +110,8 @@ const KA = {
     url: 'https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:matrices/x9e81a4f98389efdf:practice-finding-inverses-of-2x2-matrices/v/inverse-of-a-2x2-matrix',
   },
   limitsFactoring: {
-    title: 'Limits by factoring',
-    url: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-limits-new/ab-1-6/v/limit-by-factoring',
+    title: 'Determining limits by factoring',
+    url: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-limits-new/ab-1-5/v/determining-limits-by-factoring',
   },
   powerRule: {
     title: 'Power rule',
@@ -122,16 +122,16 @@ const KA = {
     url: 'https://www.khanacademy.org/math/differential-calculus/taking-derivatives/product_rule/v/quotient-rule',
   },
   chainRule: {
-    title: 'The chain rule',
-    url: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-differentiation-2-new/ab-3-1a/v/the-chain-rule',
+    title: 'Chain rule introduction',
+    url: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-differentiation-2-new/ab-3-1a/v/chain-rule-introduction',
   },
   expDerivative: {
     title: 'Differentiating exponential functions',
     url: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-derivatives-advanced/ab-diff-exp/v/exponential-functions-differentiation-intro',
   },
   partialDerivatives: {
-    title: 'Introduction to partial derivatives',
-    url: 'https://www.khanacademy.org/math/multivariable-calculus/multivariable-derivatives/partial-derivatives-and-tables/v/introduction-to-partial-derivatives',
+    title: 'Partial derivatives, introduction',
+    url: 'https://www.khanacademy.org/math/multivariable-calculus/multivariable-derivatives/partial-derivatives/v/partial-derivatives-introduction',
   },
   gradient: {
     title: 'The gradient vector',
@@ -140,6 +140,34 @@ const KA = {
   secondDerivativeTest: {
     title: 'Second derivative test (max vs min)',
     url: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-diff-analytical-applications-new/ab-5-7/v/second-derivative-test',
+  },
+  inverseFunctions: {
+    title: 'Introduction to function inverses',
+    url: 'https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:functions/x2f8bb11595b61c86:inverse-functions-intro/v/introduction-to-function-inverses',
+  },
+  logProperties: {
+    title: 'Intro to logarithm properties (1 of 2)',
+    url: 'https://www.khanacademy.org/math/algebra2/x2ec2f6f830c9fb89:logs/x2ec2f6f830c9fb89:log-prop/v/introduction-to-logarithm-properties',
+  },
+  solveLinearEquations: {
+    title: 'Solving linear equations (variables on both sides)',
+    url: 'https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:solve-equations-inequalities/x2f8bb11595b61c86:linear-equations-variables-both-sides/v/equations-3',
+  },
+  spanR3: {
+    title: 'Span and linear independence example',
+    url: 'https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/linear-independence/v/span-and-linear-independence-example',
+  },
+  invertibleMatrix: {
+    title: 'Invertible matrices and determinants',
+    url: 'https://www.khanacademy.org/math/linear-algebra/matrix-transformations/inverse-of-matrices/v/linear-algebra-invertible-matrices-and-determinants',
+  },
+  determinantDepth: {
+    title: '3×3 determinant & invertibility',
+    url: 'https://www.khanacademy.org/math/linear-algebra/matrix-transformations/inverse-info/v/3-x-3-determinant',
+  },
+  normalEmpirical: {
+    title: 'Normal distributions & Empirical Rule',
+    url: 'https://www.khanacademy.org/math/ap-statistics/density-curves-normal-distribution-ap/stats-normal-distributions/v/ck12-org-normal-distribution-problems-empirical-rule',
   },
 };
 
@@ -199,4 +227,66 @@ export const PROBLEM_KHAN_LINKS: Record<string, KhanLink[]> = {
   w08a: [KA.linearComboSpan],
   w10a: [KA.limitsFactoring],
   w11a: [KA.secondDerivativeTest],
+  // Paper 36
+  'p36-q01': [KA.conditionalProb, KA.bayesVisual],
+  'p36-q02': [KA.logIntro, KA.solveExpLog],
+  'p36-q04': [KA.compositions, KA.domainIntro],
+  'p36-q05': [KA.conditionalProb],
+  'p36-q06': [KA.conditionalProb, KA.compoundIndependent],
+  'p36-q07': [KA.countingUnit, KA.compoundIndependent],
+  'p36-q08': [KA.vennAddition, KA.conditionalProb],
+  'p36-q09': [KA.permutationsFormula, KA.combinationsIntro],
+  'p36-q10': [KA.logProperties, KA.logIntro],
+  'p36-q11': [KA.vennAddition, KA.setUnionIntersection],
+  'p36-q12': [KA.inverseFunctions, KA.domainIntro],
+  'p36-q13': [KA.binarySystem, KA.countingUnit],
+  'p36-q14': [KA.compoundIndependent],
+  'p36-q15': [KA.bayesVisual, KA.conditionalProb],
+  'p36-q16': [KA.logIntro, KA.logUnit],
+  'p36-q17': [KA.compoundIndependent],
+  'p36-q18': [KA.conditionalProb, KA.bayesVisual],
+  'p36-q19': [KA.solveLinearEquations],
+  'p36-q20': [KA.solveLinearEquations, KA.domainIntro],
+  'p36-q21': [KA.hexNumbers, KA.binarySystem],
+  'p36-q23': [KA.hexNumbers],
+  'p36-q24': [KA.setUnionIntersection],
+  'p36-q25': [KA.setUnionIntersection, KA.vennAddition],
+  'p36-q26': [KA.rref],
+  'p36-q27': [KA.linearIndependence, KA.spanR3, KA.matrixMultiply],
+  'p36-q28': [KA.iqrOutliers],
+  'p36-q29': [KA.matrixMultiply],
+  // Paper 64
+  'p64-q01': [KA.solveLinearEquations, KA.domainIntro],
+  'p64-q02': [KA.domainIntro],
+  'p64-q03': [KA.domainIntro, KA.inverseFunctions],
+  'p64-q04': [KA.domainIntro],
+  'p64-q05': [KA.compositions, KA.logIntro],
+  'p64-q06': [KA.compositions, KA.domainIntro],
+  'p64-q07': [KA.decToBin, KA.binarySystem],
+  'p64-q08a': [KA.binarySystem, KA.hexNumbers],
+  'p64-q08b': [KA.hexNumbers],
+  'p64-q10': [KA.binarySystem, KA.hexNumbers],
+  'p64-q11a': [KA.compoundIndependent],
+  'p64-q11b': [KA.countingUnit],
+  'p64-q13': [KA.conditionalProb, KA.compoundIndependent],
+  'p64-q14': [KA.bayesVisual, KA.conditionalProb],
+  'p64-q15': [KA.vennAddition, KA.conditionalProb],
+  'p64-q16': [KA.setUnionIntersection],
+  'p64-q17': [KA.setUnionIntersection],
+  'p64-q18': [KA.setUnionIntersection, KA.vennAddition],
+  'p64-q19': [KA.setUnionIntersection, KA.vennAddition],
+  'p64-q20': [KA.setUnionIntersection, KA.binarySystem],
+  'p64-q21': [KA.invertibleMatrix, KA.linearIndependence],
+  'p64-q22': [KA.rref],
+  'p64-q23': [KA.powerRule],
+  'p64-q24': [KA.powerRule],
+  'p64-q25': [KA.chainRule, KA.powerRule],
+  'p64-q26': [KA.gradient, KA.partialDerivatives],
+  'p64-q27a': [KA.domainIntro],
+  'p64-q27b': [KA.determinantDepth, KA.invertibleMatrix],
+  'p64-q29': [KA.spanR3, KA.linearComboSpan, KA.rref],
+  'p64-q30': [KA.invertibleMatrix, KA.determinantDepth],
+  'p64-q31': [KA.normalEmpirical, KA.sampleVariance],
+  'p64-q32': [KA.sampleVariance, KA.spreadVarStd],
+  'p64-q33': [KA.spreadVarStd, KA.iqrOutliers],
 };

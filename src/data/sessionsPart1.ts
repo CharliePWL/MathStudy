@@ -7,59 +7,58 @@ export const SESSIONS_PART_1: SessionData[] = [
     week: 'Week 36',
     title: 'Functions',
     courseUrl: 'https://rbrooksdk.github.io/MSE1_26/01_Functions/',
-    day: 1,
     overview:
-      'Think of a **function** like a vending machine: you put an input $x$ in, and it ALWAYS gives you **one** predictable output $f(x)$ out. Never two different outputs for the same input! In this session, you learn which inputs are legal (**domain**), what outputs can come out (**range**), how to chain two machines together (**composition**), how to run a machine backwards (**inverse**), and how **logarithms** undo exponents.',
+      'Think of a **function** like a vending machine: you put an input $x$ in, and it ALWAYS gives you **one** predictable output $f(x)$ out. Never two different outputs for the same input! In this session, you learn which inputs are legal (**domain**, including factoring quadratic denominators), what outputs can come out (**range**, including rational shifts and inverse swaps), how to chain two machines together (**composition** & composite domains), algebraic fraction shortcuts, and how **logarithms** undo exponents.',
     keyConcepts: [
-      '**Domain** = all legal inputs $x$ (what won’t break the math, like dividing by 0)',
-      '**Co-domain** = the target set of possible outputs; **Range** = the outputs that actually happen',
+      '**Domain** = all legal inputs $x$ (no dividing by 0, no negative under $\\sqrt{\\phantom{x}}$, no $\\le 0$ inside logs; factor quadratics like $x^2-9x+18=(x-3)(x-6)$)',
+      '**Range of $a/(bx+c)+d$** = $\\mathbb{R} \\setminus \\{d\\}$ because a non-zero fraction can never equal $0$',
+      '**Inverse ($f^{-1}$)** swaps inputs and outputs: **$\\text{Range}(f^{-1}) = \\text{Domain}(f)$** and **$\\text{Domain}(f^{-1}) = \\text{Range}(f)$**',
       '**One-to-one (Injective)** = different inputs never share the same output; **Onto (Surjective)** = every target output gets hit',
-      '**Inverse ($f^{-1}$)** = the "undo" button (only exists if the function is both one-to-one and onto)',
-      '**Composite $(f \\circ g)(x) = f(g(x))$** = plug $x$ into the inner machine $g$ first, then feed that result into $f$',
-      '**Logarithms**: $\\log_b(x) = y$ literally asks: *"b to the power of WHAT gives x?"*',
+      '**Composite $(h \\circ g)(x) = h(g(x))$** = inner machine $g$ first, then outer $h$; domain checks **both** $g(x)$ valid AND $h(g(x))$ valid',
+      '**Algebraic fractions & Logarithms**: $\\frac{1}{a-b}+\\frac{1}{a+b} = \\frac{2a}{a^2-b^2}$, and $\\log(a^k) = k\\log a$',
     ],
     learningObjectives: [
-      'Spot illegal inputs (dividing by zero, negative numbers under square roots, $\\le 0$ inside logs) to write the domain.',
-      'Chain two functions together in the right order: inner first, outer second.',
-      'Undo a function step-by-step to find its inverse $f^{-1}(x)$.',
-      'Convert fluently between $b^y = x$ and $\\log_b(x) = y$ and solve basic log/exponential equations.',
+      'Spot illegal inputs (dividing by zero—including factoring quadratics like $x^2-9x+18$—negative square roots, $\\le 0$ inside logs).',
+      'Find the range of $a/(bx+c)+d$ and use $\\text{Range}(f^{-1}) = \\text{Domain}(f)$ without computing $f^{-1}$.',
+      'Chain two functions inside-out and find the full domain of $(h \\circ g)(x)$ by checking both inner and outer rules.',
+      'Combine fractions like $\\frac{1}{a-b} + \\frac{1}{a+b}$ and apply $\\log_b(x) = y \\iff b^y = x$ and $\\log(a^k) = k\\log a$.',
     ],
     definitions: [
       {
         title: 'Function, Domain, Co-domain & Range (The Vending Machine)',
         content:
-          'Write $f: A \\to B$. Here $A$ is the **domain** (the allowed input buttons), $B$ is the **co-domain** (the output menu), and the **range** is the set of outputs $f(a)$ that actually come out. Rule: every input $a \\in A$ produces **exactly one** output.',
+          'Write $f: A \\to B$. Here $A$ is the **domain** (allowed input buttons), $B$ is the **co-domain** (output menu), and the **range** is the set of outputs $f(a)$ that actually come out. For $f(x) = \\frac{a}{bx+c} + d$ ($a \\neq 0$), the fraction can never equal $0$, so the range is $\\mathbb{R} \\setminus \\{d\\}$.',
       },
       {
-        title: 'One-to-One, Onto & Invertible',
+        title: 'One-to-One, Onto & The Inverse Domain/Range Swap',
         content:
-          '- **One-to-one (injective):** No two different inputs give the same output (if $f(a_1) = f(a_2)$, then $a_1 = a_2$).\n- **Onto (surjective):** Nothing on the output menu $B$ is left unused.\n- **Invertible:** A function only has an "undo" button $f^{-1}$ if it is BOTH one-to-one and onto.',
+          '- **One-to-one (injective):** No two different inputs give the same output.\n- **Onto (surjective):** Nothing on the output menu $B$ is left unused.\n- **Invertible:** Has an undo button $f^{-1}$, which swaps domain and range: **$\\text{Range}(f^{-1}) = \\text{Domain}(f)$** and **$\\text{Domain}(f^{-1}) = \\text{Range}(f)$**.',
       },
       {
         title: 'Logarithm = Missing Exponent',
         content:
-          'Don’t let the word "logarithm" scare you! $\\log_b(x) = y$ means **$b^y = x$**. Example: $\\log_2(8) = 3$ because $2^3 = 8$. In this course: $\\log x$ means base $10$ ($\\log_{10} x$), and $\\ln x$ means base $e \\approx 2.718$ ($\\log_e x$).',
+          'Don’t let the word "logarithm" scare you! $\\log_b(x) = y$ means **$b^y = x$**. Example: $\\log_7(49) = 2$ because $7^2 = 49$. In this course: $\\log x$ means base $10$ ($\\log_{10} x$), and $\\ln x$ means base $e \\approx 2.718$ ($\\log_e x$).',
       },
     ],
     theorems: [
       {
-        title: 'Order Matters in Composition',
+        title: 'Composite Functions & Two-Checkpoint Domain Rule',
         content:
-          'Putting on socks then shoes is NOT the same as shoes then socks! Likewise, $f(g(x))$ is usually NOT equal to $g(f(x))$. Always work from the **inside out**.',
+          'In $(h \\circ g)(x) = h(g(x))$, always work **inside out** ($g$ first, then $h$). For $x$ to be in the domain of $h \\circ g$, BOTH must hold: (1) $x$ is in $\\text{Domain}(g)$, AND (2) $g(x)$ is in $\\text{Domain}(h)$.',
       },
       {
-        title: 'The 3 Logarithm Shortcuts',
+        title: 'The 3 Logarithm Shortcuts & Fraction Addition',
         content:
-          'Logs turn multiplying into adding, dividing into subtracting, and exponents into multiplying out front:\n- $\\log_b(xy) = \\log_b x + \\log_b y$\n- $\\log_b(x/y) = \\log_b x - \\log_b y$\n- $\\log_b(x^r) = r\\log_b x$',
+          '- $\\log_b(xy) = \\log_b x + \\log_b y$, $\\quad\\log_b(x/y) = \\log_b x - \\log_b y$, $\\quad\\log_b(x^r) = r\\log_b x$\n- **Common denominator trick:** $\\frac{1}{a-b} + \\frac{1}{a+b} = \\frac{(a+b)+(a-b)}{(a-b)(a+b)} = \\frac{2a}{a^2 - b^2}$.',
       },
     ],
     formulas: [
       {
         id: 'f-s01-1',
         sessionId: 's01',
-        title: 'Composite Function (Inside-Out)',
-        latex: '(f \\circ g)(x) = f(g(x))',
-        note: 'First plug x into g, then plug that answer into f.',
+        title: 'Composite Function (Inside-Out) & Domain',
+        latex: '(h \\circ g)(x) = h(g(x)), \\quad x \\in \\text{Dom}(h \\circ g) \\iff x \\in \\text{Dom}(g) \\text{ and } g(x) \\in \\text{Dom}(h)',
+        note: 'First check what breaks g(x), then check what makes g(x) break h!',
         highYield: true,
       },
       {
@@ -75,7 +74,7 @@ export const SESSIONS_PART_1: SessionData[] = [
         sessionId: 's01',
         title: 'Logarithm Product, Quotient & Power Rules',
         latex: '\\log_b(xy) = \\log_b x + \\log_b y, \\quad \\log_b\\!\\left(\\frac{x}{y}\\right) = \\log_b x - \\log_b y, \\quad \\log_b(x^r) = r\\log_b x',
-        note: 'Helps break apart messy expressions or pull x out of an exponent.',
+        note: 'Pull exponents out front: log(11^66) = 66 * log(11).',
         highYield: true,
       },
       {
@@ -89,22 +88,31 @@ export const SESSIONS_PART_1: SessionData[] = [
       {
         id: 'f-s01-5',
         sessionId: 's01',
-        title: 'Inverse Undo Check',
-        latex: 'f^{-1}(f(x)) = x \\quad \\text{and} \\quad f(f^{-1}(y)) = y',
-        note: 'To find f^{-1}(x): write y = f(x), solve for x, then swap x and y.',
+        title: 'Inverse Domain/Range Swap & Undo Check',
+        latex: '\\text{Range}(f^{-1}) = \\text{Domain}(f), \\qquad \\text{Domain}(f^{-1}) = \\text{Range}(f)',
+        note: 'No need to solve for f^{-1}(x) just to find Range(f^{-1})!',
+        highYield: true,
       },
       {
         id: 'f-s01-6',
         sessionId: 's01',
-        title: 'Doubling / Growth Model',
-        latex: 'f(t) = N_0 \\cdot 2^{t / T_d} \\quad \\text{or} \\quad f(t) = N_0 e^{kt}',
-        note: 'N_0 = starting amount, T_d = time it takes to double.',
+        title: 'Rational Shift Range',
+        latex: 'g(x) = \\frac{a}{bx + c} + d \\; (a \\neq 0) \\implies \\text{Domain} = \\mathbb{R} \\setminus \\left\\{-\\frac{c}{b}\\right\\}, \\; \\text{Range} = \\mathbb{R} \\setminus \\{d\\}',
+        note: 'Fraction never equals 0, so output never equals d.',
+        highYield: true,
+      },
+      {
+        id: 'f-s01-7',
+        sessionId: 's01',
+        title: 'Difference of Squares & Fraction Sum',
+        latex: '\\frac{1}{a - b} + \\frac{1}{a + b} = \\frac{(a + b) + (a - b)}{a^2 - b^2} = \\frac{2a}{a^2 - b^2}',
+        note: 'Common denominator is (a-b)(a+b) = a^2 - b^2.',
       },
     ],
     pitfalls: [
-      '**Domain checklist (3 things that break real math):** (1) **Denominators cannot be $0$** — check EVERY fraction, and remember $x^2 - 9 = 0$ has TWO solutions ($+3$ and $-3$)! (2) **Inside a square root must be $\\ge 0$**. (3) **Inside a $\\log$ or $\\ln$ must be $> 0$**.',
-      'When taking a square root of both sides, like $(x+1)^2 = e^2$, don’t forget BOTH $+$ and $-$ ($x + 1 = \\pm e$).',
-      'To check if a function is onto (surjective), ask: "Can it actually reach EVERY number in the stated co-domain?" For example, $\\frac{x+1}{x-3}$ can never equal $1$, so into $\\mathbb{R}$ it is NOT onto.',
+      '**Domain checklist (3 things that break real math):** (1) **Denominators cannot be $0$** — factor quadratics like $x^2 - 9x + 18 = (x-3)(x-6)$ and remember $x^2 - 9 = 0$ has TWO solutions ($\\pm 3$)! (2) **Inside $\\sqrt{\\phantom{x}}$ must be $\\ge 0$**. (3) **Inside $\\log$ / $\\ln$ must be $> 0$**.',
+      '**Composite domain trap:** When finding the domain of $h(g(x))$, you MUST exclude numbers that break the inner $g(x)$ **AND** numbers that make $g(x)$ break the outer $h$!',
+      '**Range vs Domain mix-up:** $\\text{Range}(f^{-1}) = \\text{Domain}(f)$ (the $x$ that breaks the denominator of $f$), while $\\text{Range}(f)$ skips the horizontal shift $+d$.',
       'In WiseFlow, if `±` is already printed in front of an answer box, type ONLY the positive number!',
     ],
   },
@@ -114,44 +122,49 @@ export const SESSIONS_PART_1: SessionData[] = [
     week: 'Week 37',
     title: 'Numeral Systems',
     courseUrl: 'https://rbrooksdk.github.io/MSE1_26/02_Numeral_Systems/',
-    day: 1,
     overview:
-      'Normal numbers are **base 10** (each column is worth $1, 10, 100, 1000\\dots$ probably because humans have 10 fingers). Computers only have electrical switches (OFF = `0`, ON = `1`), so they use **base 2 (binary)** where columns are worth $1, 2, 4, 8, 16, 32\\dots$. Because long strings of 0s and 1s are hard for humans to read, programmers group bits into **base 8 (octal)** or **base 16 (hexadecimal)**.',
+      'Normal numbers are **base 10** (columns worth $1, 10, 100\\dots$). Computers only have electrical switches (`0` OFF, `1` ON), so they use **base 2 (binary)** with place values $1, 2, 4, 8, 16, 32, 64\\dots$, and group 4 bits into **base 16 (hexadecimal)** for readability. Here you learn converting both ways (Decimal $\\leftrightarrow$ Binary $\\leftrightarrow$ Hex), left-padding odd-length bitstrings, carrying at `16` in hex, mixed-base addition, and counting fixed-suffix binary strings.',
     keyConcepts: [
-      '**Positional value**: every digit is multiplied by $\\text{base}^{\\text{position}}$, counting positions $0, 1, 2, \\dots$ from **right to left**',
-      '**Binary (base 2)** uses digits `0, 1`; **Octal (base 8)** uses `0–7`; **Hexadecimal (base 16)** uses `0–9` then `A=10, B=11, C=12, D=13, E=14, F=15`',
-      '**Fast Binary ↔ Hex shortcut**: 1 hex digit = exactly **4 binary bits** (group from right to left!)',
-      '**Binary addition & multiplication**: works just like normal grade-school arithmetic, except you carry whenever a column reaches `2` instead of `10`',
-      '**Shannon Entropy $H(X)$**: measures the average number of yes/no bits needed to describe a random outcome',
+      '**Positional value**: every digit multiplies $\\text{base}^{\\text{position}}$, counting $0, 1, 2, \\dots$ from **right to left**',
+      '**Decimal $\\to$ Binary**: subtract largest powers of 2 OR divide repeatedly by 2 and read remainders **bottom-to-top**',
+      '**Binary $\\to$ Hex (4-bit nibbles)**: chop 4 bits from **right to left**; pad leading `0`s on the **left** if the bit length isn’t divisible by 4 (e.g. 15 bits $\\to$ 16 bits)',
+      '**Hex Addition & Carrying**: carry `1` whenever a column sum reaches **$16$** (e.g. $A + 7 = 17 = 16 + 1 \\to$ write `1`, carry `1`)',
+      '**Mixed-Base Arithmetic** (`2A_16 + 11010_2`): convert both operands to a common base (decimal or binary) before adding',
+      '**Counting Fixed-Pattern Strings**: locking $k$ out of $n$ bits leaves $n - k$ free bits $\\implies 2^{n-k}$ strings',
     ],
     learningObjectives: [
-      'Read any binary, octal, or hex number into decimal by adding up each digit times its place value.',
-      'Convert long binary strings straight to hexadecimal in seconds by splitting into 4-bit chunks.',
-      'Add and multiply binary numbers by hand.',
-      'Fill in missing coefficients or exponents in expanded-form questions without getting tripped up by shuffled terms.',
+      'Convert binary/hex to decimal and convert decimal back to binary step-by-step.',
+      'Pad odd-length binary strings (like 15-bit) with leading `0`s on the left to convert cleanly to hex.',
+      'Add hex numbers with carrying at 16 and solve mixed-base additions like `2A_16 + 11010_2`.',
+      'Count binary strings of length $n$ with a fixed $k$-bit prefix or suffix using $2^{n-k}$.',
     ],
     definitions: [
       {
         title: 'Place Value (How Every Base Works)',
         content:
-          'In base 10, $342 = 3\\cdot 10^2 + 4\\cdot 10^1 + 2\\cdot 10^0$. In base $b$, it works the exact same way—just swap $10$ for $b$! Always start numbering the exponent at **$0$ on the far right**.',
+          'In base 10, $342 = 3\\cdot 10^2 + 4\\cdot 10^1 + 2\\cdot 10^0$. In base $b$, swap $10$ for $b$! Always start numbering the exponent at **$0$ on the far right**.',
       },
       {
-        title: 'Hexadecimal Letters (A–F)',
+        title: 'Hexadecimal Letters (A–F) & Carrying at 16',
         content:
-          'Base 16 needs 16 single-character symbols. After `0–9`, we use letters: **A = 10, B = 11, C = 12, D = 13, E = 14, F = 15**.',
+          '**A = 10, B = 11, C = 12, D = 13, E = 14, F = 15**. When adding in hex, if two digits add to $16$ or more (like $A + 7 = 17$), subtract $16$ to get the written digit (`1`) and carry **`+1`** to the next column left!',
       },
       {
         title: 'Shannon Entropy (Surprise / Information)',
         content:
-          '$H(X) = -\\sum p(x_i)\\log_2 p(x_i)$ bits. A fair coin has $H = 1$ bit (maximum surprise for 2 choices). A weighted coin that almost always lands heads has lower entropy because it’s predictable.',
+          '$H(X) = -\\sum p(x_i)\\log_2 p(x_i)$ bits. A fair coin has $H = 1$ bit (maximum surprise for 2 choices). A weighted coin that almost always lands heads has lower entropy.',
       },
     ],
     theorems: [
       {
-        title: '4-Bit Nibble Trick (Binary ↔ Hex)',
+        title: '4-Bit Nibble Trick & Leading-Zero Padding',
         content:
-          'Because $16 = 2^4$, every group of **4 binary digits** converts directly to 1 hex digit (and vice versa). Always group from **right to left**! If the leftmost group has fewer than 4 bits, pad zeros on the left.',
+          'Because $16 = 2^4$, every group of **4 binary digits** converts straight to 1 hex digit. Always group from **right to left**! If the leftmost chunk is short (for instance, a 15-bit number leaves 3 bits on the far left), pad `0`s on the **left** (`101` $\\to$ `0101`).',
+      },
+      {
+        title: 'Mixed-Base Rule & Fixed-Suffix Strings',
+        content:
+          '- **Mixed-base arithmetic:** Convert both numbers to decimal (or both to binary), operate, then convert to the target base.\n- **Fixed-pattern bitstrings:** An $n$-bit string with $k$ locked bits (e.g. ending in `000`) has $n - k$ free bits, giving $2^{n-k}$ strings.',
       },
     ],
     formulas: [
@@ -168,7 +181,7 @@ export const SESSIONS_PART_1: SessionData[] = [
         sessionId: 's02',
         title: 'Hexadecimal Digit Values',
         latex: 'A=10,\\; B=11,\\; C=12,\\; D=13,\\; E=14,\\; F=15',
-        note: 'Memorize: A is 10, C is 12, F is 15.',
+        note: 'In hex addition, carry 1 whenever a column reaches 16.',
         highYield: true,
       },
       {
@@ -185,11 +198,19 @@ export const SESSIONS_PART_1: SessionData[] = [
         latex: 'H(X) = -\\sum_{i=1}^{n} p(x_i)\\log_2 p(x_i) \\;\\text{bits}',
         note: 'Base-2 log gives the answer in bits.',
       },
+      {
+        id: 'f-s02-5',
+        sessionId: 's02',
+        title: 'Binary Strings With Fixed Suffix/Prefix',
+        latex: '\\#(\\text{n-bit strings with k locked bits}) = 2^{n - k}',
+        note: 'Example: 7-bit strings ending in 000 -> 2^(7-3) = 2^4 = 16.',
+        highYield: true,
+      },
     ],
     pitfalls: [
-      '**Group from the RIGHT!** Splitting `10110` into 4-bit hex chunks from the left gives the wrong answer. From the right: `0001 | 0110` = `16₁₆`.',
-      '**Shuffled expansion trap (Q5 & Q6):** Exam questions sometimes scramble the order of terms (e.g., $16^0$, then $16^1$, then $16^3$, then $16^2$) or skip terms whose digit is `0`. Always match each digit to the exact power printed!',
-      'A 9-bit number starts at $2^8$ on the left, NOT $2^9$, because the rightmost bit is $2^0$.',
+      '**Group from the RIGHT & pad on the LEFT!** For 15-bit `101010111010100`, grouping from the right gives `101 | 0101 | 1101 | 0100` $\\to$ pad left `0` to `0101` $= \\text{55D4}_{16}$. Padding on the right changes the value!',
+      '**Hex carry trap:** In `12A + 37`, $A + 7 = 17$ is NOT `7` carry 1 (that’s base 10!). Since $17 = 16 + 1$, write **`1`** and carry **`1`** to get `161₁₆`!',
+      '**Shuffled expansion trap (e.g. Paper 39 Q5/Q6, Paper 64 Q8b):** Exam questions scramble powers of $16$ or skip `0` terms. Match every digit to its exact exponent!',
     ],
   },
   {
@@ -198,50 +219,48 @@ export const SESSIONS_PART_1: SessionData[] = [
     week: 'Week 38',
     title: 'Set Theory',
     courseUrl: 'https://rbrooksdk.github.io/MSE1_26/03_Set_Theory/',
-    day: 2,
     overview:
-      'A **set** is simply a bag of unique items—order doesn’t matter, and **duplicates are not allowed**. Think of sets like tags or database filter groups. You’ll learn how to combine bags (**union** $\\cup$), find overlaps (**intersection** $\\cap$), remove items (**difference** $-$), pair up items from two bags (**Cartesian product** $\\times$), and convert membership tables into binary numbers.',
+      'A **set** is a bag of unique items—order doesn’t matter and **duplicates are not allowed**. You’ll learn how to read set-builder rules (including modulo conditions like $b \\equiv 0 \\pmod 2$), combine bags (**union** $\\cup$), find overlaps (**intersection** $\\cap$), remove items (**difference** $-$), negate sets ($B^c$ or overbar $\\bar{B}$), pair up items (**Cartesian product** $\\times$), and evaluate membership tables respecting **$\\cap$-before-$\\cup$ precedence**.',
     keyConcepts: [
-      '**Set rules**: $\\{1, 2, 3\\} = \\{3, 1, 2\\}$ (order ignored), no duplicates allowed, $|A|$ = how many items are in $A$',
-      '**Subset ($A \\subseteq B$)**: everything in $A$ is also in $B$; **Proper subset ($A \\subset B$)**: $A \\subseteq B$ and $B$ has extra stuff',
-      '**Union ($A \\cup B$)**: in $A$ OR $B$ (combine both bags); **Intersection ($A \\cap B$)**: in BOTH $A$ AND $B$ (the overlap)',
-      '**Difference ($A - B$ or $A \\setminus B$)**: start with $A$, throw away anything that’s in $B$',
-      '**Power set $\\mathcal{P}(A)$**: the set of all possible subsets ($2^{|A|}$ subsets total)',
-      '**Cartesian product ($A \\times B$)**: all ordered pairs $(a, b)$ — size is $|A| \\times |B|$',
+      '**Set rules**: $\\{1, 2, 3\\} = \\{3, 1, 2\\}$, no duplicates allowed, $|A|$ = count of items in $A$',
+      '**Modulo set-builder**: $b \\equiv 0 \\pmod 2$ means *"remainder $0$ when divided by $2$"* (even numbers!)',
+      '**Operations & Overbar**: $\\cup$ (OR), $\\cap$ (AND), $A - B$ (in $A$, NOT in $B$), $B^c$ or $\\bar{B}$ (complement: NOT in $B$)',
+      '**Precedence in Membership Tables**: $\\cap$ (AND) binds tighter than $\\cup$ (OR)—evaluate $\\cap$ BEFORE $\\cup$!',
+      '**Power set $\\mathcal{P}(A)$**: $2^{|A|}$ subsets; **Cartesian product ($A \\times B$)**: $|A| \\times |B|$ ordered pairs',
     ],
     learningObjectives: [
-      'Read Venn diagrams (even when one circle sits completely inside another!) and count elements accurately.',
+      'Translate modulo and inequality set-builder definitions (like $b \\equiv 0 \\pmod 2$ or $n > 5$) into concrete lists.',
+      'Read 2- and 3-circle Venn diagrams accurately (including nested circles and expressions like $|(C-B)\\cup A|$).',
       'Use $|A \\cup B| = |A| + |B| - |A \\cap B|$ so you never double-count the overlap.',
-      'Fill out a 0/1 membership table for a set formula and read the result column as a binary number.',
-      'Simplify set expressions using De Morgan’s laws.',
+      'Evaluate membership tables with $\\bar{B}$ complements and $\\cap$-before-$\\cup$ precedence, and read the column as binary.',
     ],
     definitions: [
       {
-        title: 'Number Sets You’ll See in Prompts',
+        title: 'Number Sets & Modulo Conditions',
         content:
-          '- $\\mathbb{N}$ = natural numbers ($0, 1, 2, \\dots$)\n- $\\mathbb{Z}$ = all whole numbers ($\\dots, -2, -1, 0, 1, 2, \\dots$)\n- $\\mathbb{Q}$ = fractions $p/q$\n- $\\mathbb{R}$ = all real numbers on the number line',
+          '- $\\mathbb{N}$ = natural numbers ($0, 1, 2, \\dots$; watch for $0 < a$ when $0$ is excluded!)\n- $\\mathbb{Z}$ = all integers ($\\dots, -2, -1, 0, 1, 2, \\dots$)\n- $b \\equiv 0 \\pmod 2$ means **divisible by 2 (even)**; $b \\equiv 1 \\pmod 2$ means **odd**.',
       },
       {
-        title: 'Core Set Operations (Plain English)',
+        title: 'Core Set Operations & Complement Notations',
         content:
-          '- **Union $A \\cup B$:** "In $A$ or $B$ (or both)"\n- **Intersection $A \\cap B$:** "In BOTH $A$ and $B$"\n- **Difference $A \\setminus B$ (or $A - B$):** "In $A$, NOT in $B$"\n- **Complement $A^c$:** "Everything in the universe $U$ that is NOT in $A$"\n- **Symmetric difference $A \\oplus B$:** "In one or the other, NOT both" (like XOR)',
+          '- **Union $A \\cup B$:** In $A$ or $B$ (or both)\n- **Intersection $A \\cap B$:** In BOTH $A$ and $B$\n- **Difference $A \\setminus B$ ($A - B$):** In $A$, NOT in $B$\n- **Complement $B^c$ or $\\bar{B}$:** Everything in the universe $U$ that is NOT in $B$\n- **Symmetric difference $A \\oplus B$:** In one or the other, NOT both',
       },
       {
         title: 'Cartesian Product $A \\times B$',
         content:
-          'Every possible pair $(a, b)$ with first item from $A$ and second item from $B$ (like pairing 3 shirts with 4 pants = $3 \\times 4 = 12$ outfits).',
+          'Every possible ordered pair $(a, b)$ with first item from $A$ and second item from $B$: $|A \\times B| = |A| \\cdot |B|$.',
       },
     ],
     theorems: [
       {
-        title: 'De Morgan’s Laws (Flipping the Sign)',
+        title: 'Operator Precedence: ∩ Binds Tighter Than ∪!',
         content:
-          'When you put a complement $^c$ outside parentheses, it distributes inside and **flips $\\cup$ to $\\cap$** (and $\\cap$ to $\\cup$):\n$(A \\cup B)^c = A^c \\cap B^c$ and $(A \\cap B)^c = A^c \\cup B^c$.',
+          'Just as multiplication happens before addition in arithmetic, **$\\cap$ (intersection) is evaluated BEFORE $\\cup$ (union)** unless parentheses group otherwise. Thus $(A \\cup B) \\cap C \\cup (A \\cup \\bar{B}) \\cap C$ means $[(A \\cup B) \\cap C] \\cup [(A \\cup \\bar{B}) \\cap C]$.',
       },
       {
-        title: 'No Double-Counting (Inclusion–Exclusion)',
+        title: 'De Morgan’s Laws & No Double-Counting',
         content:
-          'If you just add $|A| + |B|$, you counted the overlap $A \\cap B$ twice! Subtract $|A \\cap B|$ once: $|A \\cup B| = |A| + |B| - |A \\cap B|$.',
+          '- **De Morgan:** $(A \\cup B)^c = A^c \\cap B^c$ and $(A \\cap B)^c = A^c \\cup B^c$ (complement flips $\\cup \\leftrightarrow \\cap$).\n- **Inclusion–Exclusion:** $|A \\cup B| = |A| + |B| - |A \\cap B|$.',
       },
     ],
     formulas: [
@@ -273,23 +292,24 @@ export const SESSIONS_PART_1: SessionData[] = [
         id: 'f-s03-4',
         sessionId: 's03',
         title: 'De Morgan’s Laws',
-        latex: '(A \\cup B)^c = A^c \\cap B^c, \\qquad (A \\cap B)^c = A^c \\cup B^c',
-        note: 'Not(A or B) = (Not A) and (Not B).',
+        latex: '\\overline{A \\cup B} = \\bar{A} \\cap \\bar{B}, \\qquad \\overline{A \\cap B} = \\bar{A} \\cup \\bar{B}',
+        note: 'Same as (A U B)^c = A^c ∩ B^c using overbar notation.',
         highYield: true,
       },
       {
         id: 'f-s03-5',
         sessionId: 's03',
         title: 'Difference & Symmetric Difference',
-        latex: 'A \\setminus B = A \\cap B^c, \\qquad A \\oplus B = (A \\setminus B) \\cup (B \\setminus A)',
+        latex: 'A \\setminus B = A \\cap \\bar{B}, \\qquad A \\oplus B = (A \\setminus B) \\cup (B \\setminus A)',
         note: 'In membership tables: A - B is 1 only when A=1 and B=0.',
         highYield: true,
       },
     ],
     pitfalls: [
-      '**Nested Venn diagrams (Q12):** If circle $B$ sits *inside* circle $A$, then every number inside $B$ is ALSO inside $A$! Don’t forget to count $B$’s elements as part of $|A|$.',
-      '**Membership tables (Q9/10):** Read the final column **top-to-bottom** as a binary number (first row = leftmost bit, last row = rightmost bit). Double-check what $1 - 1 = 0$ and $0 - 1 = 0$ mean in set difference ($x$ in left set AND not in right set).',
-      'Don’t mix up $|A \\times B|$ (multiply!) with $|A \\cup B|$ (add minus overlap).',
+      '**Precedence trap (Paper 64 Q20):** Always compute **$\\cap$ BEFORE $\\cup$** when parentheses don’t cover the whole expression!',
+      '**Strict `<` / `>` vs `≤` / `≥` trap:** Check whether endpoints are included! In $0 < a \\le 120$, $0$ is excluded (`1..120`); in $5 < n < 22$ even, $6$ and $20$ are included (`6..20`).',
+      '**Nested Venn diagrams (Paper 39 Q12):** If circle $B$ sits *inside* circle $A$, every element of $B$ is ALSO inside $A$!',
+      '**Membership tables:** Read the final column **top-to-bottom** as a binary number (first row = leftmost/highest bit).',
     ],
   },
   {
@@ -298,38 +318,37 @@ export const SESSIONS_PART_1: SessionData[] = [
     week: 'Week 39',
     title: 'Combinatorics and Probability Theory',
     courseUrl: 'https://rbrooksdk.github.io/MSE1_26/04_Combinatorics_and_Probability_Theory/',
-    day: 2,
     overview:
-      '**Combinatorics** is just smart counting—instead of listing millions of passwords by hand, we multiply the choices at each step. **Probability** takes that count and turns it into a number between `0` (impossible) and `1` (100% certain): `favorable outcomes / total outcomes`.',
+      '**Combinatorics** is smart counting—multiplying choices instead of listing millions of possibilities, including **mixed-role committees** that combine ordered titles with unordered seats. **Probability** turns those counts into a number between `0` and `1`, from power-of-10 ratios and two-dice outcomes to repeated **"at least one"** trials.',
     keyConcepts: [
-      '**Multiplication Rule**: if Step 1 has $n_1$ choices and Step 2 has $n_2$ choices, total ways = $n_1 \\times n_2$',
+      '**Multiplication Rule**: step 1 ($n_1$ choices) $\\times$ step 2 ($n_2$ choices)',
       '**Order matters (Permutation)** vs **Order doesn’t matter (Combination)**',
-      '**With replacement** (can reuse digits, like PINs) vs **Without replacement** (cannot reuse, like dealing cards)',
-      '**Probability Axioms**: always between $0$ and $1$; everything together adds up to $1$',
-      '**"At least one" shortcut**: $P(\\text{at least one}) = 1 - P(\\text{none at all})$',
+      '**Mixed-Role Committees**: fill named titles sequentially ($15\\cdot 14\\cdot 13$), then multiply by $\\binom{\\text{remaining}}{k}$ for identical members',
+      '**Power-of-10 Probabilities**: $100\\text{ million} = 10^8$, $11$ digits $= 10^{11} \\implies 10^8 / 10^{11} = 10^{-3}$',
+      '**Repeated "At Least One" Shortcut**: $P(\\text{at least one in } n \\text{ trials}) = 1 - P(\\text{none})^n$',
     ],
     learningObjectives: [
-      'Pick the right counting formula by asking two simple questions: (1) Can items repeat? (2) Does order matter?',
-      'Compute simple probabilities as fractions or decimals.',
-      'Use the Complement Rule ($1 - P(\\text{all fail})$) to solve "at least one passes" problems effortlessly.',
+      'Pick the right counting formula—and combine permutations with combinations for mixed-role committees.',
+      'Compute two-dice probabilities (like two different numbers: $30/36$) and power-of-10 code probabilities.',
+      'Use $1 - P(\\text{none})$ both for unequal multi-stage tests and for repeated independent trials like $1 - (1/2)^3$.',
     ],
     definitions: [
       {
         title: 'The 2-Question Counting Cheat Code',
         content:
-          'Whenever a question asks *"How many ways?"*, ask:\n1. **Can items repeat?** (With replacement)\n2. **Does order matter?** (Is `1-2` different from `2-1`?)\n- Repeat + Order matters (like a 5-digit PIN): **$n^r$**\n- No repeat + Order matters (1st, 2nd, 3rd place): **$P(n,r) = \\frac{n!}{(n-r)!}$**\n- No repeat + Order ignored (a 5-card hand): **$\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$**',
+          'Whenever a question asks *"How many ways?"*, ask:\n1. **Can items repeat?**\n2. **Does order matter?**\n- Repeat + Order matters (5-digit PIN): **$n^r$**\n- No repeat + Order matters (Chair, Vice-Chair, Secretary): **$P(n,r) = \\frac{n!}{(n-r)!}$**\n- No repeat + Order ignored (2 identical members): **$\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$**',
       },
       {
-        title: 'What Is Probability?',
+        title: 'Mixed-Role Committees & Powers of 10',
         content:
-          'If every outcome is equally likely, $P(A) = \\frac{\\text{ways } A \\text{ happens}}{\\text{total possible ways}}$. Always between $0$ (0%) and $1$ (100%).',
+          '- **Mixed committee:** Pick named roles in order ($15\\cdot 14\\cdot 13$), then choose $2$ remaining indistinguishable members with $\\binom{12}{2}$.\n- **Powers of 10:** $10^3 = 1{,}000$, $10^6 = 1\\text{ million}$, $10^8 = 100\\text{ million}$, $10^9 = 1\\text{ billion}$.',
       },
     ],
     theorems: [
       {
-        title: 'The "At Least One" Trick (Saves Massive Time!)',
+        title: 'The "At Least One" Trick (Single & Repeated Trials)',
         content:
-          'Finding the chance that *at least one* of two tests passes directly is messy (Test 1 passes, or Test 2 passes, or both!). Instead, flip it: the ONLY way you DON’T pass at least one is if **BOTH fail**! So $P(\\text{at least one passes}) = 1 - P(\\text{Test 1 fails})\\cdot P(\\text{Test 2 fails})$.',
+          'Never add probabilities to get "at least one"! Instead, subtract the single opposite case (ALL fail / ALL opposite) from $1$:\n- Two tests: $1 - (1 - p_1)(1 - p_2)$\n- $n$ repeated identical trials (e.g. 3 dice rolls): $1 - (P(\\text{opposite}))^n$.',
       },
     ],
     formulas: [
@@ -352,9 +371,9 @@ export const SESSIONS_PART_1: SessionData[] = [
       {
         id: 'f-s04-3',
         sessionId: 's04',
-        title: 'Ordered With Repeats (PINs / Passwords)',
-        latex: 'n^r',
-        note: 'n choices per slot, r slots (e.g. 10^5 for 5 digits).',
+        title: 'Ordered With Repeats (PINs / Digit Codes)',
+        latex: 'n^r \\qquad \\text{and} \\qquad \\frac{10^a}{10^b} = 10^{a-b}',
+        note: 'n choices per slot, r slots (e.g. 10^11 for 11 digits).',
         highYield: true,
       },
       {
@@ -367,9 +386,9 @@ export const SESSIONS_PART_1: SessionData[] = [
       {
         id: 'f-s04-5',
         sessionId: 's04',
-        title: 'Addition & Complement Rules',
-        latex: 'P(A \\cup B) = P(A) + P(B) - P(A \\cap B), \\qquad P(A^c) = 1 - P(A)',
-        note: 'For "at least one", use 1 - P(none).',
+        title: 'Addition, Complement & Repeated "At Least One"',
+        latex: 'P(A \\cup B) = P(A) + P(B) - P(A \\cap B), \\qquad P(\\ge 1 \\text{ in } n) = 1 - q^n',
+        note: 'For 3 dice rolls, at least one odd = 1 - (1/2)^3 = 7/8.',
         highYield: true,
       },
       {
@@ -380,8 +399,9 @@ export const SESSIONS_PART_1: SessionData[] = [
       },
     ],
     pitfalls: [
-      '**Never just add probabilities for "at least one"!** If Test 1 has an 80% chance and Test 2 has a 70% chance, $0.8 + 0.7 = 1.5 > 1$, which is impossible! Use $1 - (1 - 0.8)(1 - 0.7) = 1 - 0.06 = 0.94$.',
-      'Don’t round numbers in the middle of a multi-step calculation (like Q16/17). Keep all decimals until the very end, then round once.',
+      '**Never just add probabilities for "at least one"!** Use $1 - P(\\text{ALL fail})$.',
+      '**Mixed-role committee trap (Paper 36 Q9):** Don’t use $\\binom{15}{5}$ (treats Chair = Member!) and don’t use $P(15,5)$ (treats Member 1 $\\neq$ Member 2!). Multiply $15\\cdot 14\\cdot 13 \\cdot \\binom{12}{2}$.',
+      'Don’t round numbers in the middle of a multi-stage calculation (like 3 validation gates). Keep full decimals until the very end!',
     ],
   },
   {
@@ -390,43 +410,43 @@ export const SESSIONS_PART_1: SessionData[] = [
     week: 'Week 40',
     title: "Conditional Probabilities and Bayes' Theorem",
     courseUrl: 'https://rbrooksdk.github.io/MSE1_26/05_Conditional_Probabilities_and_Bayes_Theorem/',
-    day: 3,
     overview:
-      '**Conditional probability** $P(A \\mid B)$ simply means: *"Suppose we ALREADY know $B$ happened—now what’s the chance of $A$?"* When you know $B$ happened, you shrink your world down to ONLY the cases where $B$ is true, and check what fraction of $B$ also has $A$.',
+      '**Conditional probability** $P(A \\mid B)$ means: *"Suppose we ALREADY know $B$ happened—now what’s the chance of $A$?"* Whatever sits after the bar $\\mid$ becomes your new universe (the denominator!). You’ll learn to fill $3\\times 3$ contingency tables from word clues, check **statistical independence** ($P(A \\mid B) = P(A)$), combine dice events ($P(A\\cup B)$), and invert probabilities with **Bayes’ Theorem** using the intuitive **Table-of-1,000** method.',
     keyConcepts: [
-      '**Vertical bar $\\mid$ means "given that"** — whatever is on the RIGHT side of $\\mid$ is your new 100% universe (the denominator!)',
-      '**Multiplication Rule**: $P(A \\text{ and } B) = P(B) \\times P(A \\mid B)$',
-      '**Independent** means knowing $B$ happened doesn’t change the odds of $A$ at all ($P(A \\mid B) = P(A)$)',
-      '**Law of Total Probability**: split the world into non-overlapping groups (like doctor vs no-doctor), find the chance in each group, and add them up',
-      '**Bayes’ Theorem**: flips $P(A \\mid B)$ around to find $P(B \\mid A)$',
+      '**Vertical bar $\\mid$ means "given that"** — whatever is on the RIGHT side of $\\mid$ is your denominator',
+      '**Multiplication Rule**: $P(A \\cap B) = P(B) \\cdot P(A \\mid B) = P(A) \\cdot P(B \\mid A)$',
+      '**Statistical Independence test**: $A$ & $B$ are independent iff $P(A \\mid B) = P(A)$ (equivalently $P(A \\cap B) = P(A)P(B)$)',
+      '**3×3 Contingency Tables**: fill missing cells like Sudoku using row/column totals before computing joint or conditional odds',
+      '**Bayes’ Theorem (Table-of-1,000)**: turn percentages into counts out of 1,000 (e.g. spam vs valid `"free"` emails) to flip $P(+ \\mid \\text{Spam})$ into $P(\\text{Valid} \\mid +)$',
     ],
     learningObjectives: [
-      'Read conditional probability questions from a table by dividing by the right row/column subtotal (NOT the grand total!).',
-      'Build a quick probability tree or 2-group sum for word problems.',
-      'Find $P(A \\mid B^c)$ when you only know $P(A)$, $P(B)$, and $P(A \\mid B)$.',
+      'Build a complete $3\\times 3$ contingency table from clues and distinguish $P(A\\cap B)$, $P(A\\mid B)$, and $P(B\\mid A)$.',
+      'Test statistical independence by comparing $P(A \\mid B)$ directly against overall $P(A)$.',
+      'Solve missing-conditional problems using the 100-student $2\\times 2$ count grid.',
+      'Solve Bayes’ Theorem problems (like spam filtering) cleanly using the Table-of-1,000 method.',
     ],
     definitions: [
       {
         title: 'Conditional Probability (Zooming In)',
         content:
-          '$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$. Think of it like filtering a spreadsheet: filter down to ONLY rows where $B$ is True, then calculate what fraction of those rows also have $A$ True.',
+          '$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$. Filter the table down to ONLY the row or column for $B$, then divide the overlap cell by $B$’s subtotal (NOT the grand total!).',
       },
       {
-        title: 'Independent vs Disjoint (Common Confusion!)',
+        title: 'Independent vs. Disjoint (Never Mix These Up!)',
         content:
-          '- **Independent:** One event doesn’t affect the other ($P(A \\cap B) = P(A)P(B)$), like two separate coin flips.\n- **Disjoint:** They CANNOT happen at the same time ($P(A \\cap B) = 0$), like rolling both a 2 and a 5 on one die.',
+          '- **Independent:** Knowing $B$ does NOT shift $A$’s odds: **$P(A \\mid B) = P(A)$** and $P(A \\cap B) = P(A)P(B)$.\n- **Disjoint (Mutually Exclusive):** Cannot happen together ($P(A \\cap B) = 0$), so $P(A \\cup B) = P(A) + P(B)$. (Two non-empty disjoint events are NEVER independent!)',
       },
     ],
     theorems: [
       {
         title: 'Law of Total Probability (Split & Add)',
         content:
-          'If everyone in a country is either in Group $B$ or Group $B^c$, then the overall chance of $A$ is just:\n$P(A) = (\\text{share in } B)\\cdot P(A \\mid B) + (\\text{share in } B^c)\\cdot P(A \\mid B^c)$.',
+          'Split the world into non-overlapping groups $B$ and $B^c$, multiply down each branch, and add:\n$P(A) = P(A \\mid B)P(B) + P(A \\mid B^c)P(B^c)$.',
       },
       {
-        title: "Bayes' Theorem (Flipping Given & Unknown)",
+        title: "Bayes' Theorem & Table-of-1,000 Method",
         content:
-          'When you know how often a test is positive *if* you are sick, $P(+ \\mid \\text{Sick})$, Bayes flips it to tell you how likely you are sick *given* a positive test: $P(\\text{Sick} \\mid +) = \\frac{P(+ \\mid \\text{Sick})P(\\text{Sick})}{P(+)}$.',
+          'To flip $P(+ \\mid \\text{Group})$ into $P(\\text{Group} \\mid +)$ without memorizing messy fractions, imagine **1,000 items**, split them into groups, count how many trigger $+$ in each group, and take $\\frac{\\text{target group with }+}{\\text{ALL items with }+}$!',
       },
     ],
     formulas: [
@@ -459,22 +479,22 @@ export const SESSIONS_PART_1: SessionData[] = [
         sessionId: 's05',
         title: "Bayes' Theorem",
         latex: 'P(B_j \\mid A) = \\frac{P(A \\mid B_j) P(B_j)}{\\sum_i P(A \\mid B_i) P(B_i)}',
-        note: 'Numerator = (chance for group j); Denominator = total chance of A.',
+        note: 'Or count out of 1,000: (Group j with A) / (Total with A).',
         highYield: true,
       },
       {
         id: 'f-s05-5',
         sessionId: 's05',
-        title: 'At Least One Among Independent Events',
-        latex: 'P(A_1 \\cup \\cdots \\cup A_n) = 1 - \\prod_{i=1}^{n}(1 - P(A_i))',
-        note: '1 minus the probability that every single one fails.',
+        title: 'Statistical Independence Check',
+        latex: 'A \\perp B \\iff P(A \\mid B) = P(A) \\iff P(A \\cap B) = P(A)\\,P(B)',
+        note: 'If P(A | B) != P(A), the events are NOT independent!',
         highYield: true,
       },
     ],
     pitfalls: [
-      '**Wrong denominator trap (Q18):** When asked *"probability of toxin GIVEN no DNA defects"*, divide by **137** (the No-DNA-defects total), NOT 300!',
-      '**Flipping "no" vs "yes" trap (Q15):** Read carefully! If 25% have **no** health issues, then $100\\% - 25\\% = 75\\%$ **do** have health issues.',
-      '**WiseFlow decimal prefix trap:** If the box says `0,0[ ]` with "three decimal precision", and your answer is `0.036`, the `0.0` is already printed—type `36`!',
+      '**Wrong denominator trap:** $P(A \\mid B)$ divides by $B$’s subtotal, whereas $P(A \\cap B)$ divides by the **grand total**, and $P(B \\mid A)$ divides by $A$’s subtotal!',
+      '**Flipping "no" vs "yes" trap:** If 40% have **no** health issues, then $100\\% - 40\\% = 60\\%$ **do** have health issues!',
+      '**WiseFlow decimal prefix trap:** If the box says `0,0[ ]` and your answer is `0.036` or `0.05` or `0.06` or `0.08`, skip the `0.0` part and enter `36`, `5`, `6`, or `8`!',
     ],
   },
   {
@@ -483,43 +503,39 @@ export const SESSIONS_PART_1: SessionData[] = [
     week: 'Week 41',
     title: 'Descriptive Statistics',
     courseUrl: 'https://rbrooksdk.github.io/MSE1_26/06_Descriptive_Statistics/',
-    day: 3,
     overview:
-      'Descriptive statistics summarizes a pile of raw numbers into a few clear facts: **Where is the middle?** (mean, median, mode) and **How spread out are the numbers?** (range, variance, standard deviation, quartiles). You’ll also learn how to spot weird extreme numbers (**outliers**) and avoid a super common Python/NumPy trap (`ddof=1`).',
+      'Descriptive statistics summarizes raw numbers into center (**mean**, **median**, **mode**) and spread (**variance**, **standard deviation**, **CV**, **quartiles** & **IQR**). You’ll also learn how outliers pull the mean far away from the median, how to split odd-$n$ lists cleanly for quartiles, how **Mild ($1.5\\cdot IQR$)** vs **Extreme ($3\\cdot IQR$)** outlier fences differ, why **Empirical Rule** requires a bell shape (not flat or multimodal!), and how Python’s `ddof=1` differs from `np.std(x)`.',
     keyConcepts: [
-      '**Mean ($\\bar{x}$)** = ordinary average; **Median** = exact middle number after sorting; **Mode** = most frequent value',
-      '**Sample Variance ($s^2$)** & **Sample Standard Deviation ($s = \\sqrt{s^2}$)**: measure average spread—divide by **$n - 1$**, NOT $n$!',
-      '**Coefficient of Variation ($CV$)**: $s / \\bar{x}$ as a % — lets you compare spread even when averages are totally different (e.g. 200 ms vs 50 ms)',
-      '**Quartiles ($Q_1, Q_3$) & $IQR = Q_3 - Q_1$**: sort data first, split into lower half and upper half',
-      '**Outlier Fences**: anything below $Q_1 - 1.5\\cdot IQR$ or above $Q_3 + 1.5\\cdot IQR$ is an outlier',
+      '**Mean ($\\bar{x}$)** = sensitive to huge outliers; **Median** = middle sorted value, resistant to outliers!',
+      '**Sample Variance ($s^2$)** & **Sample Standard Deviation ($s$)**: divide by **$n - 1$** (`ddof=1` in NumPy!), NOT $n$',
+      '**Coefficient of Variation ($CV$)**: $(s / \\bar{x}) \\times 100\\%$ compares relative spread across different scales',
+      '**Odd-$n$ Quartiles**: **exclude the single middle value** before splitting into lower and upper halves for $Q_1$ and $Q_3$',
+      '**Mild ($1.5\\cdot IQR$) vs Extreme ($3\\cdot IQR$) Fences**: beyond $Q_3 + 1.5\\cdot IQR$ is Mild; beyond $Q_3 + 3\\cdot IQR$ is Extreme!',
+      '**Empirical Rule & Shape**: ~68.3% inside $\\pm 1s$, ~95.4% inside $\\pm 2s$, ~99.7% inside $\\pm 3s$ — ONLY if data is single-peaked bell-shaped (NOT flat/multimodal/skewed!)',
     ],
     learningObjectives: [
-      'Compute mean, median, sample variance $s^2$, sample standard deviation $s$, and $CV$ cleanly by hand.',
-      'Sort data and find $Q_1$, $Q_3$, $IQR$, and outliers using the course textbook rule.',
-      'Remember why `np.std(x)` / `np.var(x)` differ from hand calculations unless you pass `ddof=1`.',
+      'Compute mean, median, sample variance $s^2$, sample standard deviation $s$, and $CV$ by hand (knowing the `ddof=1` trap).',
+      'Find $Q_1$, $Q_3$, and $IQR$ for BOTH even-$n$ and odd-$n$ datasets (excluding the middle item when $n$ is odd).',
+      'Classify outliers as Mild ($1.5\\cdot IQR$) or Extreme ($3\\cdot IQR$), and understand how outliers pull Mean vs Median.',
+      'Check Empirical Rule percentages AND distribution shape to spot non-normal flat or multimodal data.',
     ],
     definitions: [
       {
-        title: 'Mean vs Median (Why Both Exist)',
+        title: 'Mean vs. Median (Outlier Effect)',
         content:
-          '- **Mean $\\bar{x}$:** Add everything up and divide by how many numbers ($n$). Easily dragged up/down by one giant outlier.\n- **Median:** Line the numbers up smallest-to-largest and pick the middle one (if $n$ is even, average the two middle ones). Ignores outliers!',
+          '- **Mean $\\bar{x}$:** Sum divided by $n$. One huge outlier (like `1200` among `45..200`) drags the mean dramatically upward.\n- **Median:** Exact middle of the **sorted** list. Ignores how big or small extreme tails are (**resistant**).',
       },
       {
-        title: 'Why Sample Variance Divides by n - 1',
+        title: 'Quartiles & Mild vs. Extreme Fences (Book Method)',
         content:
-          'When you only look at a small sample (like 5 response times) instead of every response time ever, the sample tends to look slightly less spread out than reality. Dividing by $n - 1$ instead of $n$ fixes that bias.',
-      },
-      {
-        title: 'How to Find Q₁, Q₃, and Outliers (Book Method)',
-        content:
-          '1. **Sort** the numbers smallest to largest.\n2. Split into a **lower half** and an **upper half** (if $n$ is odd, drop the single middle number from both halves).\n3. $Q_1$ = median of lower half; $Q_3$ = median of upper half.\n4. $IQR = Q_3 - Q_1$. Any point $< Q_1 - 1.5\\cdot IQR$ or $> Q_3 + 1.5\\cdot IQR$ is an **outlier**.',
+          '1. **Sort** smallest to largest.\n2. Split into lower and upper halves (**if $n$ is odd, drop the middle value from both halves!**).\n3. $Q_1$ = median of lower half; $Q_3$ = median of upper half; $IQR = Q_3 - Q_1$.\n4. **Mild outlier:** outside $1.5\\cdot IQR$ from $Q_1, Q_3$ (but inside $3\\cdot IQR$).\n5. **Extreme outlier:** strictly past **$Q_1 - 3\\cdot IQR$** or **$Q_3 + 3\\cdot IQR$**!',
       },
     ],
     theorems: [
       {
-        title: 'Empirical Rule (Bell-Curve Rule of Thumb)',
+        title: 'Empirical Rule & Shape Check (When Is Data Normal?)',
         content:
-          'If data looks like a symmetric bell curve: ~**68.3%** falls within $\\bar{x} \\pm 1s$, ~**95.4%** within $\\bar{x} \\pm 2s$, and ~**99.7%** within $\\bar{x} \\pm 3s$.',
+          'For a smooth bell-shaped (Gaussian) curve: ~**68.3%** falls in $\\bar{x} \\pm 1s$, ~**95.4%** in $\\bar{x} \\pm 2s$, ~**99.7%** in $\\bar{x} \\pm 3s$. Having Mean $\\approx$ Median is **not enough**: if values are flat/uniform or have a gap (multimodal), they are NOT normally distributed!',
       },
     ],
     formulas: [
@@ -528,7 +544,7 @@ export const SESSIONS_PART_1: SessionData[] = [
         sessionId: 's06',
         title: 'Mean (Average)',
         latex: '\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i',
-        note: 'Sum all values, divide by n.',
+        note: 'Pulled toward extreme outliers; Median resists outliers.',
         highYield: true,
       },
       {
@@ -544,22 +560,23 @@ export const SESSIONS_PART_1: SessionData[] = [
         sessionId: 's06',
         title: 'Coefficient of Variation (Relative Spread)',
         latex: 'CV = \\frac{s}{\\bar{x}} \\times 100\\%',
-        note: 'Std dev divided by mean, expressed as a percentage.',
+        note: 'Uses sample std dev s (n - 1), expressed as a percentage.',
         highYield: true,
       },
       {
         id: 'f-s06-4',
         sessionId: 's06',
-        title: 'IQR and Outlier Fences',
-        latex: 'IQR = Q_3 - Q_1, \\qquad \\text{Fences: } [Q_1 - 1.5\\cdot IQR,\\; Q_3 + 1.5\\cdot IQR]',
-        note: 'Numbers outside these fences are outliers.',
+        title: 'Mild (1.5×IQR) & Extreme (3×IQR) Outlier Fences',
+        latex: 'IQR = Q_3 - Q_1, \\quad \\text{Mild: } Q_3 + 1.5\\cdot IQR, \\quad \\text{Extreme: } Q_3 + 3\\cdot IQR',
+        note: 'Same multipliers below Q_1: Q_1 - 1.5*IQR and Q_1 - 3*IQR.',
         highYield: true,
       },
     ],
     pitfalls: [
-      '**Huge Exam Trap (Q30 & Q32):** By default, Python’s `np.std(b)` and `np.var(b)` divide by **$n$** (`ddof=0`), NOT $n - 1$! To match sample variance/std dev by hand, you need `ddof=1`.',
-      '**Never forget to SORT first** before finding the median, $Q_1$, or $Q_3$!',
-      'Variance $s^2$ is in squared units; standard deviation $s = \\sqrt{s^2}$ takes the square root back to normal units.',
+      '**Odd-$n$ quartile trap (Paper 36 Q28):** For 11 sorted numbers, **exclude the 6th (middle) number** before taking the median of the lower 5 and upper 5!',
+      '**Mild vs Extreme trap:** Check $Q_3 + 3\\cdot IQR$ (not just $1.5\\cdot IQR$!) when asked whether an outlier is Mild or Extreme.',
+      '**Empirical Rule trap (Paper 64 Q31):** Don’t just check Mean $\\approx$ Median—check if the data is actually bell-shaped and whether ~68.3% lands within $\\bar{x} \\pm 1s$!',
+      '**Huge Python trap:** `np.std(x)` and `np.var(x)` divide by **$n$** (`ddof=0`) by default! Pass `ddof=1` for sample statistics.',
     ],
   },
 ];

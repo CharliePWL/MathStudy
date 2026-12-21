@@ -1,12 +1,11 @@
 import { PracticeProblem } from '../types';
 
 export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
-  // ================= DAY 1: SESSIONS 01 & 02 =================
+  
   {
     id: 'q01',
     examQuestionNumber: '1 of 33',
     sessionId: 's01',
-    day: 1,
     title: 'Exponential to Logarithmic Form',
     difficulty: 'Core',
     images: [
@@ -39,7 +38,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q02',
     examQuestionNumber: '2 of 33',
     sessionId: 's01',
-    day: 1,
     title: 'Find Missing Constant from Log Graph',
     difficulty: 'Medium',
     images: [
@@ -78,7 +76,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q03',
     examQuestionNumber: '3 of 33',
     sessionId: 's01',
-    day: 1,
     title: 'Solve Radical Function Equation',
     difficulty: 'Core',
     images: [
@@ -111,7 +108,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q04',
     examQuestionNumber: '4 of 33',
     sessionId: 's01',
-    day: 1,
     title: 'Domain of Rational Function Sum',
     difficulty: 'Medium',
     images: [
@@ -144,7 +140,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q05',
     examQuestionNumber: '5 of 33',
     sessionId: 's02',
-    day: 1,
     title: 'Binary Expansion Fill-in (101010110)',
     difficulty: 'Core',
     images: [
@@ -171,7 +166,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q06',
     examQuestionNumber: '6 of 33',
     sessionId: 's02',
-    day: 1,
     title: 'Hexadecimal Expansion Fill-in (1687₁₆)',
     difficulty: 'Core',
     images: [
@@ -203,7 +197,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q07',
     examQuestionNumber: '7 of 33',
     sessionId: 's02',
-    day: 1,
     title: 'Binary × Hexadecimal Product in Decimal',
     difficulty: 'Core',
     images: [
@@ -230,7 +223,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q08a',
     examQuestionNumber: '8 of 33 (Variant A)',
     sessionId: 's02',
-    day: 1,
     title: 'Binary Multiplication to Decimal',
     difficulty: 'Core',
     images: [
@@ -258,7 +250,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q08b',
     examQuestionNumber: '8 of 33 (Variant B)',
     sessionId: 's02',
-    day: 1,
     title: '16-Bit Binary to Hexadecimal',
     difficulty: 'Core',
     images: [
@@ -287,12 +278,11 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     tags: ['binary', 'hexadecimal', 'conversion'],
   },
 
-  // ================= DAY 2: SESSIONS 03 & 04 =================
+  
   {
     id: 'q09',
     examQuestionNumber: '9–10 of 33',
     sessionId: 's03',
-    day: 2,
     title: 'Membership Table to Binary & Decimal',
     difficulty: 'Hard',
     images: [
@@ -326,7 +316,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q11',
     examQuestionNumber: '11 of 33',
     sessionId: 's03',
-    day: 2,
     title: 'Union Cardinality from Contingency Table',
     difficulty: 'Core',
     images: [
@@ -355,7 +344,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q12',
     examQuestionNumber: '12 of 33',
     sessionId: 's03',
-    day: 2,
     title: 'Cartesian Product Size from Nested Venn Diagram',
     difficulty: 'Medium',
     images: [
@@ -389,7 +377,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q13',
     examQuestionNumber: '13 of 33',
     sessionId: 's03',
-    day: 2,
     title: 'Three-Circle Venn Diagram Set Difference',
     difficulty: 'Core',
     images: [
@@ -420,7 +407,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q14a',
     examQuestionNumber: '14 of 33 (Variant A)',
     sessionId: 's04',
-    day: 2,
     title: '5-Digit Library Password Counting',
     difficulty: 'Core',
     images: [
@@ -447,7 +433,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q16',
     examQuestionNumber: '16–17 of 33',
     sessionId: 's04',
-    day: 2,
     title: 'Three Independent Validations ("At Least One" Trick)',
     difficulty: 'Hard',
     images: [
@@ -478,12 +463,11 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     tags: ['independent-events', 'complement-rule'],
   },
 
-  // ================= DAY 3: SESSIONS 05 & 06 =================
+  
   {
     id: 'q14b',
     examQuestionNumber: '14 of 33 (Variant B)',
     sessionId: 's05',
-    day: 3,
     title: 'Conditional Probability Given Complement Event',
     difficulty: 'Hard',
     images: [
@@ -516,7 +500,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q15',
     examQuestionNumber: '15 of 33',
     sessionId: 's05',
-    day: 3,
     title: 'Law of Total Probability (Health Issues)',
     difficulty: 'Medium',
     images: [
@@ -549,7 +532,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q18',
     examQuestionNumber: '18 of 33',
     sessionId: 's05',
-    day: 3,
     title: 'Conditional Probability from Fish Contingency Table',
     difficulty: 'Core',
     images: [
@@ -583,7 +565,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q30',
     examQuestionNumber: '30 of 33',
     sessionId: 's06',
-    day: 3,
     title: 'Mean, Median, Sample Variance & NumPy ddof=1',
     difficulty: 'Medium',
     images: [
@@ -622,7 +603,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q31',
     examQuestionNumber: '31 of 33',
     sessionId: 's06',
-    day: 3,
     title: 'Quartiles, Upper Fence & Outlier Detection',
     difficulty: 'Medium',
     images: [
@@ -655,7 +635,6 @@ export const PRACTICE_PROBLEMS_PART_1: PracticeProblem[] = [
     id: 'q32',
     examQuestionNumber: '32 of 33',
     sessionId: 's06',
-    day: 3,
     title: 'Sample Std Dev, Coefficient of Variation & NumPy ddof',
     difficulty: 'Hard',
     images: [

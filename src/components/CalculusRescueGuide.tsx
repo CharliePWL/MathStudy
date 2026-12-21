@@ -69,7 +69,7 @@ export const CalculusRescueGuide: React.FC<CalculusRescueGuideProps> = ({ sectio
       <div className="space-y-2 border-b border-slate-200 pb-4 print-avoid-break">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800 border border-sky-200">
           <Compass className="h-3.5 w-3.5 text-sky-600" />
-          Super Simple Exam-Day Crash Guide (Sessions 10 &amp; 11)
+          Super Simple Course Crash Guide (Sessions 10 &amp; 11)
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
           Differentiation &amp; Partial Derivatives / Gradients — Made Stupidly Simple
@@ -277,7 +277,8 @@ export const CalculusRescueGuide: React.FC<CalculusRescueGuideProps> = ({ sectio
                 '     - **$D < 0$** $\\implies$ **Saddle Point** (goes uphill one way, downhill the other).\n' +
                 '     - **$D > 0$ and $f_{xx} > 0$** $\\implies$ **Local Minimum** (bowl $\\cup$).\n' +
                 '     - **$D > 0$ and $f_{xx} < 0$** $\\implies$ **Local Maximum** (peak $\\cap$).\n' +
-                '- **Domain/Range of $f(x, y) = \\sqrt{36 - 9x^2 - 9y^2}$ (Course Ex 4):** Inside root $\\ge 0 \\implies 9x^2 + 9y^2 \\le 36 \\implies x^2 + y^2 \\le 4$ (disk of radius $2$). Output runs from $0$ (on the edge) up to $\\sqrt{36} = 6$ (at center $(0, 0)$) $\\implies$ Range $[0, 6]$.'
+                '- **Domain/Range of $f(x, y) = \\sqrt{36 - 9x^2 - 9y^2}$ (Course Ex 4):** Inside root $\\ge 0 \\implies 9x^2 + 9y^2 \\le 36 \\implies x^2 + y^2 \\le 4$ (disk of radius $2$). Output runs from $0$ (on the edge) up to $\\sqrt{36} = 6$ (at center $(0, 0)$) $\\implies$ Range $[0, 6]$.\n' +
+                '- **Fraction 2D Range ($f(x,y) = \\frac{18}{\\sqrt{81 - x^2 - 9y^2}}$):** Bottom $\\sqrt{81 - \\dots}$ hits its **biggest** value at $(0, 0)$ ($\\sqrt{81} = 9$), giving the **smallest** output $18 / 9 = 2$. Near the boundary circle, the bottom shrinks toward $0^+$, shooting outputs up to $\\infty$ $\\implies$ Range $[2, \\infty)$!'
               }
               className="text-xs sm:text-sm"
             />

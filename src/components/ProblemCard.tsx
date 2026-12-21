@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -18,12 +18,21 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { PracticeProblem, ProblemStatus } from '../types';
-import { AnswerCheckResult, checkUserAnswer } from '../utils/answerChecker';
+import { PracticeProblem, ProblemSourcePaper, ProblemStatus } from '../types';
+import { AnswerCheckResult, checkSlotAnswers } from '../utils/answerChecker';
+import { getInteractiveTemplate } from '../data/interactiveTemplates';
+import { getSessionById } from '../data/sessions';
+import { InlineAnswerWidget } from './InlineAnswerWidget';
 import { MathText } from './MathText';
 import { VisualDiagram } from './VisualDiagram';
 import { WhiteboardCard } from './WhiteboardCard';
-import { getSessionById } from '../data/sessions';
+
+const SOURCE_BADGES: Record<ProblemSourcePaper, { label: string; style: string }> = {
+  warmup: { label: 'Starter Warm-Up', style: 'bg-teal-50 text-teal-700 border-teal-200' },
+  paper39: { label: 'Paper 39', style: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  paper36: { label: 'Paper 36', style: 'bg-purple-50 text-purple-700 border-purple-200' },
+  paper64: { label: 'Paper 64', style: 'bg-sky-50 text-sky-800 border-sky-200' },
+};
 
 interface ProblemCardProps {
   problem: PracticeProblem;
@@ -31,6 +40,7 @@ interface ProblemCardProps {
   onStatusChange: (id: string, status: ProblemStatus) => void;
   showScratchpad?: boolean;
   indexLabel?: string;
+  defaultExpanded?: boolean;
 }
 
 const DIFFICULTY_STYLES: Record<PracticeProblem['difficulty'], string> = {
@@ -51,18 +61,38 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   onStatusChange,
   showScratchpad = true,
   indexLabel,
+  defaultExpanded = false,
 }) => {
-  const [revealedSteps, setRevealedSteps] = useState<number>(0);
-  const [showAllSolution, setShowAllSolution] = useState<boolean>(false);
+  const template = useMemo(() => getInteractiveTemplate(problem.id), [problem.id]);
+  const slotCount = template?.slotCount ?? 1;
+  const totalSteps = problem.steps.length;
+
+  const [revealedSteps, setRevealedSteps] = useState<number>(defaultExpanded ? totalSteps : 0);
+  const [showAllSolution, setShowAllSolution] = useState<boolean>(defaultExpanded);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showHelp, setShowHelp] = useState<boolean>(false);
   const [showVisualSketch, setShowVisualSketch] = useState<boolean>(false);
+  const [highlightVideos, setHighlightVideos] = useState<boolean>(false);
   const [showImages, setShowImages] = useState<boolean>(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [userDraft, setUserDraft] = useState<string>('');
+  const [slotValues, setSlotValues] = useState<string[]>(() => Array(slotCount).fill(''));
   const [checkResult, setCheckResult] = useState<AnswerCheckResult | null>(null);
+  const [emptyNotice, setEmptyNotice] = useState<boolean>(false);
+
   const solutionContainerRef = useRef<HTMLDivElement>(null);
   const finalAnswerRef = useRef<HTMLDivElement>(null);
+  const videoRowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSlotValues(Array(slotCount).fill(''));
+    setCheckResult(null);
+    setEmptyNotice(false);
+    setRevealedSteps(defaultExpanded ? totalSteps : 0);
+    setShowAllSolution(defaultExpanded);
+    setRevealedHints(0);
+    setShowHelp(false);
+    setShowVisualSketch(false);
+  }, [problem.id, slotCount, defaultExpanded, totalSteps]);
 
   useEffect(() => {
     if (lightboxIdx === null) return;
@@ -74,31 +104,52 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
   }, [lightboxIdx]);
 
   const session = getSessionById(problem.sessionId);
-  const totalSteps = problem.steps.length;
   const hints = problem.hints ?? [];
   const totalHints = hints.length;
   const isFullyRevealed = showAllSolution || revealedSteps >= totalSteps;
+  const hasAnyInput = slotValues.some((v) => v.trim().length > 0);
+
+  const handleSlotChange = (idx: number, val: string) => {
+    setSlotValues((prev) => {
+      const next = prev.length === slotCount ? [...prev] : Array(slotCount).fill('');
+      next[idx] = val;
+      return next;
+    });
+    if (checkResult) setCheckResult(null);
+    if (emptyNotice) setEmptyNotice(false);
+  };
+
+  const handleCheckAnswer = () => {
+    const result = checkSlotAnswers(problem.id, slotValues, template?.slotLabels);
+    if (!result) {
+      setEmptyNotice(true);
+      setCheckResult(null);
+      return;
+    }
+    setEmptyNotice(false);
+    setCheckResult(result);
+  };
 
   const handleRevealNext = () => {
     if (revealedSteps < totalSteps) {
       const next = revealedSteps + 1;
       setRevealedSteps(next);
       if (next >= totalSteps) setShowAllSolution(true);
+      if (next === 1) {
+        requestAnimationFrame(() => {
+          solutionContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
     }
   };
 
   const handleRevealAll = () => {
     setRevealedSteps(totalSteps);
     setShowAllSolution(true);
-  };
-
-  const handleRevealAndScroll = () => {
-    setCheckResult(checkUserAnswer(problem.id, userDraft));
-    handleRevealAll();
     requestAnimationFrame(() => {
       setTimeout(() => {
         const target = finalAnswerRef.current ?? solutionContainerRef.current;
-        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 60);
     });
   };
@@ -113,6 +164,31 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
       setRevealedHints((prev) => prev + 1);
     }
   };
+
+  const handleWatchVideoClick = () => {
+    setHighlightVideos(true);
+    videoRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => setHighlightVideos(false), 1800);
+  };
+
+  const handleResetAll = () => {
+    handleHideSolution();
+    setRevealedHints(0);
+    setShowHelp(false);
+    setShowVisualSketch(false);
+    setSlotValues(Array(slotCount).fill(''));
+    setCheckResult(null);
+    setEmptyNotice(false);
+  };
+
+  const showResetButton =
+    revealedSteps > 0 ||
+    showAllSolution ||
+    revealedHints > 0 ||
+    showHelp ||
+    showVisualSketch ||
+    checkResult !== null ||
+    hasAnyInput;
 
   return (
     <div
@@ -138,6 +214,13 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-mono text-slate-700 border border-slate-200">
               {problem.examQuestionNumber}
             </span>
+            {problem.sourcePaper && (
+              <span
+                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold border ${SOURCE_BADGES[problem.sourcePaper].style}`}
+              >
+                {SOURCE_BADGES[problem.sourcePaper].label}
+              </span>
+            )}
             {session && (
               <span className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 border border-sky-200">
                 S{session.number}: {session.title}
@@ -213,8 +296,8 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
           {problem.visual && <VisualDiagram id={problem.visual} />}
         </div>
 
-        {/* Format Hint + Original Photos (only when images exist) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-3.5 py-2.5 border border-slate-200">
+        {/* Format Hint + Original Photos */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-3.5 py-2 border border-slate-200">
           <div className="text-xs text-slate-600">
             <span className="font-semibold text-indigo-700">Answer Format:</span>{' '}
             {problem.wiseFlowFormatHint}
@@ -285,65 +368,258 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             </div>
           ))}
 
-        {/* Scratchpad / Try It Box */}
+        {/* Khan-Academy-Style Interactive Answer Box */}
         {showScratchpad && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3 space-y-2">
-            <label className="block text-xs font-semibold text-slate-600">
-              Try It Yourself (type your answer and press <kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-mono text-slate-700">Enter</kbd> to check &amp; jump to solution):
-            </label>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                value={userDraft}
-                onChange={(e) => {
-                  setUserDraft(e.target.value);
-                  if (checkResult) setCheckResult(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleRevealAndScroll();
-                  }
-                }}
-                placeholder="Write your answer here and press Enter..."
-                className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleRevealAndScroll}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shrink-0 shadow-2xs"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Check Answer
-              </button>
-            </div>
-            {checkResult && (
-              <div
-                className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs font-medium ${
-                  checkResult.status === 'correct'
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                    : checkResult.status === 'close'
-                    ? 'border-sky-300 bg-sky-50 text-sky-800'
-                    : 'border-amber-300 bg-amber-50 text-amber-800'
-                }`}
-              >
-                <span>{checkResult.feedback}</span>
-                {checkResult.status === 'correct' && status !== 'mastered' && (
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(problem.id, 'mastered')}
-                    className="rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-500 cursor-pointer"
-                  >
-                    Mark as Got It!
-                  </button>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Your Answer
+                </span>
+                {slotCount > 1 && (
+                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
+                    {slotCount} interactive boxes
+                  </span>
                 )}
               </div>
+              <span className="text-[11px] text-slate-500">
+                Press{' '}
+                <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-mono text-slate-700">
+                  Enter
+                </kbd>{' '}
+                in any box to check
+              </span>
+            </div>
+
+            <InlineAnswerWidget
+              template={template}
+              values={slotValues}
+              onChangeSlot={handleSlotChange}
+              onSubmit={handleCheckAnswer}
+              slotResults={checkResult?.slotResults}
+            />
+
+            {/* Empty Answer Gentle Prompt */}
+            {emptyNotice && (
+              <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2 text-xs font-medium text-amber-800">
+                <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+                <span>Fill in at least one box or select an option above, then click Check.</span>
+              </div>
+            )}
+
+            {/* Instant Check Feedback Banner */}
+            {checkResult && (
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm font-medium ${
+                  checkResult.status === 'correct'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                    : checkResult.status === 'close'
+                    ? 'border-sky-300 bg-sky-50 text-sky-900'
+                    : 'border-amber-300 bg-amber-50 text-amber-900'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {checkResult.status === 'correct' ? (
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  ) : checkResult.status === 'close' ? (
+                    <TrendingUp className="h-4 w-4 text-sky-600 shrink-0" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+                  )}
+                  <span>{checkResult.feedback}</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {checkResult.status === 'correct' && status !== 'mastered' && (
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(problem.id, 'mastered')}
+                      className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-500 transition cursor-pointer shadow-2xs"
+                    >
+                      Mark as Got It!
+                    </button>
+                  )}
+                  {checkResult.status !== 'correct' &&
+                    totalHints > 0 &&
+                    revealedHints < totalHints && (
+                      <button
+                        type="button"
+                        onClick={handleNextHint}
+                        className="rounded-md border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
+                      >
+                        Get a hint
+                      </button>
+                    )}
+                </div>
+              </div>
+            )}
+
+            {/* Khan-Academy-Style Bottom Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/90 pt-3">
+              {/* Left: Stuck? quick links */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="text-xs font-semibold text-slate-500">Stuck?</span>
+
+                {problem.khanLinks && problem.khanLinks.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleWatchVideoClick}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition cursor-pointer"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5 text-emerald-600" />
+                    Watch a video
+                  </button>
+                )}
+
+                {totalHints > 0 && revealedHints < totalHints && (
+                  <button
+                    type="button"
+                    onClick={handleNextHint}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline transition cursor-pointer"
+                  >
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
+                    {revealedHints === 0
+                      ? `Get a hint (1/${totalHints})`
+                      : `Next hint (${revealedHints + 1}/${totalHints})`}
+                  </button>
+                )}
+
+                {problem.helpText && (
+                  <button
+                    type="button"
+                    onClick={() => setShowHelp((v) => !v)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800 hover:underline transition cursor-pointer"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5 text-sky-600" />
+                    {showHelp ? 'Hide start guide' : 'How do I start?'}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowVisualSketch((v) => !v)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 hover:text-purple-800 hover:underline transition cursor-pointer"
+                >
+                  <PenTool className="h-3.5 w-3.5 text-purple-600" />
+                  {showVisualSketch ? 'Hide sketch' : 'Visual sketch'}
+                </button>
+              </div>
+
+              {/* Right: Check + Explain / Step Controls */}
+              <div className="flex flex-wrap items-center gap-2">
+                {showResetButton && (
+                  <button
+                    type="button"
+                    onClick={handleResetAll}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 border border-slate-200 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                  >
+                    {isFullyRevealed ? (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5" /> Reset
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" /> Clear
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {!isFullyRevealed && (
+                  <button
+                    type="button"
+                    onClick={handleRevealNext}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4 text-indigo-600" />
+                    {revealedSteps === 0
+                      ? `Explain · Step 1/${totalSteps}`
+                      : `Step ${revealedSteps + 1}/${totalSteps}`}
+                  </button>
+                )}
+
+                {!isFullyRevealed && (
+                  <button
+                    type="button"
+                    onClick={handleRevealAll}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+                  >
+                    <Eye className="h-4 w-4 text-emerald-600" />
+                    Show Solution
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleCheckAnswer}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shadow-xs"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  Check
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Fallback Controls when showScratchpad is false */}
+        {!showScratchpad && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {totalHints > 0 && revealedHints < totalHints && (
+              <button
+                type="button"
+                onClick={handleNextHint}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer"
+              >
+                <Lightbulb className="h-4 w-4 text-amber-600" />
+                {revealedHints === 0
+                  ? `Hint (1/${totalHints})`
+                  : `Next Hint (${revealedHints + 1}/${totalHints})`}
+              </button>
+            )}
+            {problem.helpText && (
+              <button
+                type="button"
+                onClick={() => setShowHelp((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-800 border border-sky-200 hover:bg-sky-100 transition cursor-pointer"
+              >
+                <HelpCircle className="h-4 w-4" />
+                {showHelp ? 'Hide Help' : 'How Do I Start?'}
+              </button>
+            )}
+            {!isFullyRevealed && (
+              <button
+                type="button"
+                onClick={handleRevealNext}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-indigo-500 transition cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
+                {revealedSteps === 0 ? `Reveal Step 1 of ${totalSteps}` : `Reveal Step ${revealedSteps + 1} of ${totalSteps}`}
+              </button>
+            )}
+            {!isFullyRevealed && (
+              <button
+                type="button"
+                onClick={handleRevealAll}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer"
+              >
+                <Eye className="h-4 w-4 text-emerald-600" />
+                Show Full Solution
+              </button>
             )}
           </div>
         )}
 
+        {/* Khan Academy Related Videos Strip */}
         {problem.khanLinks && problem.khanLinks.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <div
+            ref={videoRowRef}
+            className={`flex flex-wrap items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
+              highlightVideos
+                ? 'bg-emerald-50 ring-2 ring-emerald-300'
+                : 'bg-transparent'
+            }`}
+          >
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mr-1">
               <PlayCircle className="h-3.5 w-3.5 text-emerald-600" />
               Khan Academy:
@@ -362,97 +638,6 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
             ))}
           </div>
         )}
-
-        {/* Hints, Help & Solution Controls */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {totalHints > 0 && revealedHints < totalHints && (
-            <button
-              type="button"
-              onClick={handleNextHint}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer"
-            >
-              <Lightbulb className="h-4 w-4 text-amber-600" />
-              {revealedHints === 0
-                ? `Hint (1/${totalHints})`
-                : `Next Hint (${revealedHints + 1}/${totalHints})`}
-            </button>
-          )}
-
-          {problem.helpText && (
-            <button
-              type="button"
-              onClick={() => setShowHelp((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                showHelp
-                  ? 'bg-sky-600 text-white border-sky-600'
-                  : 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
-              }`}
-            >
-              <HelpCircle className="h-4 w-4" />
-              {showHelp ? 'Hide Help' : 'Help: How Do I Start?'}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setShowVisualSketch((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-              showVisualSketch
-                ? 'bg-purple-600 text-white border-purple-600'
-                : 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100'
-            }`}
-          >
-            <PenTool className="h-4 w-4" />
-            {showVisualSketch ? 'Hide Visual Sketch' : 'Visual Sketch'}
-          </button>
-
-          {!isFullyRevealed && (
-            <button
-              type="button"
-              onClick={handleRevealNext}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shadow-xs"
-            >
-              <ChevronRight className="h-4 w-4" />
-              {revealedSteps === 0
-                ? `Reveal Step 1 of ${totalSteps}`
-                : `Reveal Step ${revealedSteps + 1} of ${totalSteps}`}
-            </button>
-          )}
-
-          {!isFullyRevealed && (
-            <button
-              type="button"
-              onClick={handleRevealAll}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
-            >
-              <Eye className="h-4 w-4 text-emerald-600" />
-              Show Full Solution
-            </button>
-          )}
-
-          {(revealedSteps > 0 || showAllSolution || revealedHints > 0 || showVisualSketch) && (
-            <button
-              type="button"
-              onClick={() => {
-                handleHideSolution();
-                setRevealedHints(0);
-                setShowHelp(false);
-                setShowVisualSketch(false);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 border border-slate-200 hover:text-slate-900 transition cursor-pointer"
-            >
-              {isFullyRevealed ? (
-                <>
-                  <RotateCcw className="h-3.5 w-3.5" /> Reset
-                </>
-              ) : (
-                <>
-                  <EyeOff className="h-3.5 w-3.5" /> Clear Hints/Steps
-                </>
-              )}
-            </button>
-          )}
-        </div>
 
         {/* Standalone Visual Whiteboard Sketch (when toggled) */}
         {showVisualSketch && <WhiteboardCard id={problem.id} />}
@@ -555,7 +740,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
                           : 'bg-amber-100 text-amber-800 border-amber-300'
                       }`}
                     >
-                      Your answer ({userDraft.trim()}):{' '}
+                      Your check:{' '}
                       {checkResult.status === 'correct'
                         ? 'Matches!'
                         : checkResult.status === 'close'
