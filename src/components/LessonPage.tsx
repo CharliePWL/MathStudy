@@ -112,7 +112,11 @@ export const LessonPage: React.FC<LessonPageProps> = ({
       : 0;
 
   const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById(sectionId);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 120;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
   };
 
   const currentIdx = SESSIONS.findIndex((s) => s.id === session.id);
@@ -140,7 +144,7 @@ export const LessonPage: React.FC<LessonPageProps> = ({
   return (
     <div className="space-y-8">
       {/* Khan-Style Subject Hero & Mastery Header */}
-      <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-white via-indigo-50/40 to-sky-50/50 p-5 sm:p-7 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-2.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs">

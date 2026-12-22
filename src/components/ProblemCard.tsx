@@ -137,7 +137,11 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
       if (next >= totalSteps) setShowAllSolution(true);
       if (next === 1) {
         requestAnimationFrame(() => {
-          solutionContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const el = solutionContainerRef.current;
+          if (el) {
+            const y = el.getBoundingClientRect().top + window.scrollY - 140;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
         });
       }
     }
@@ -149,7 +153,10 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
     requestAnimationFrame(() => {
       setTimeout(() => {
         const target = finalAnswerRef.current ?? solutionContainerRef.current;
-        target?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 140;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
       }, 60);
     });
   };
@@ -167,7 +174,11 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
 
   const handleWatchVideoClick = () => {
     setHighlightVideos(true);
-    videoRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const el = videoRowRef.current;
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 140;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
     setTimeout(() => setHighlightVideos(false), 1800);
   };
 

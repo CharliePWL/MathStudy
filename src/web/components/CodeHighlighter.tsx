@@ -67,27 +67,26 @@ const JS_BUILTINS = new Set([
 function tokenizeLine(line: string, language: WebCodeLanguage): Token[] {
   if (language === 'text' || language === 'bash') {
     if (line.trim().startsWith('#')) {
-      return [{ text: line, className: 'text-slate-400 italic' }];
+      return [{ text: line, className: 'text-slate-500 italic' }];
     }
-    return [{ text: line, className: 'text-slate-100' }];
+    return [{ text: line, className: 'text-slate-800' }];
   }
 
   const tokens: Token[] = [];
   let i = 0;
 
   while (i < line.length) {
-    // Comments
     if (
       (language === 'javascript' && line.slice(i, i + 2) === '//') ||
       (language === 'css' && line.slice(i, i + 2) === '/*')
     ) {
       if (language === 'javascript') {
-        tokens.push({ text: line.slice(i), className: 'text-slate-400 italic' });
+        tokens.push({ text: line.slice(i), className: 'text-slate-500 italic' });
         break;
       }
       const end = line.indexOf('*/', i + 2);
       const sliceEnd = end === -1 ? line.length : end + 2;
-      tokens.push({ text: line.slice(i, sliceEnd), className: 'text-slate-400 italic' });
+      tokens.push({ text: line.slice(i, sliceEnd), className: 'text-slate-500 italic' });
       i = sliceEnd;
       continue;
     }
@@ -95,12 +94,11 @@ function tokenizeLine(line: string, language: WebCodeLanguage): Token[] {
     if (language === 'html' && line.slice(i, i + 4) === '<!--') {
       const end = line.indexOf('-->', i + 4);
       const sliceEnd = end === -1 ? line.length : end + 3;
-      tokens.push({ text: line.slice(i, sliceEnd), className: 'text-slate-400 italic' });
+      tokens.push({ text: line.slice(i, sliceEnd), className: 'text-slate-500 italic' });
       i = sliceEnd;
       continue;
     }
 
-    // Quoted strings (", ', `)
     const ch = line[i];
     if (ch === '"' || ch === "'" || ch === '`') {
       let j = i + 1;
@@ -119,13 +117,12 @@ function tokenizeLine(line: string, language: WebCodeLanguage): Token[] {
       const isJsonKey = language === 'json' && /^\s*:/.test(line.slice(j));
       tokens.push({
         text,
-        className: isJsonKey ? 'text-sky-300' : 'text-emerald-300',
+        className: isJsonKey ? 'text-sky-700 font-medium' : 'text-emerald-700',
       });
       i = j;
       continue;
     }
 
-    // HTML tag opening/closing markers & tag names
     if (language === 'html' && (ch === '<' || ch === '>')) {
       if (ch === '<') {
         const tagMatch = line.slice(i).match(/^<\/?[a-zA-Z0-9!-]+/);
@@ -133,71 +130,68 @@ function tokenizeLine(line: string, language: WebCodeLanguage): Token[] {
           const raw = tagMatch[0];
           const bracket = raw.startsWith('</') ? '</' : '<';
           const name = raw.slice(bracket.length);
-          tokens.push({ text: bracket, className: 'text-slate-400' });
-          if (name) tokens.push({ text: name, className: 'text-sky-300 font-semibold' });
+          tokens.push({ text: bracket, className: 'text-slate-500' });
+          if (name) tokens.push({ text: name, className: 'text-sky-700 font-semibold' });
           i += raw.length;
           continue;
         }
       }
-      tokens.push({ text: ch, className: 'text-slate-400' });
+      tokens.push({ text: ch, className: 'text-slate-500' });
       i++;
       continue;
     }
 
-    // CSS property names before ':'
     if (language === 'css') {
       const propMatch = line.slice(i).match(/^([a-zA-Z-]+)(\s*:)/);
-      if (propMatch && !line.slice(0, i).includes('{') === false) {
-        tokens.push({ text: propMatch[1], className: 'text-sky-300' });
-        tokens.push({ text: propMatch[2], className: 'text-slate-300' });
+      if (propMatch && line.slice(0, i).includes('{')) {
+        tokens.push({ text: propMatch[1], className: 'text-sky-700 font-medium' });
+        tokens.push({ text: propMatch[2], className: 'text-slate-500' });
         i += propMatch[0].length;
         continue;
       }
-      const selMatch = line.slice(i).match(/^(#[a-zA-Z_-][a-zA-Z0-9_-]*|\.[a-zA-Z_-][a-zA-Z0-9_-]*|@[a-zA-Z-]+|:[a-zA-Z-]+)/);
+      const selMatch = line
+        .slice(i)
+        .match(/^(#[a-zA-Z_-][a-zA-Z0-9_-]*|\.[a-zA-Z_-][a-zA-Z0-9_-]*|@[a-zA-Z-]+|:[a-zA-Z-]+)/);
       if (selMatch) {
-        tokens.push({ text: selMatch[0], className: 'text-amber-300' });
+        tokens.push({ text: selMatch[0], className: 'text-indigo-700 font-medium' });
         i += selMatch[0].length;
         continue;
       }
     }
 
-    // HTML attributes inside tags
     if (language === 'html') {
       const attrMatch = line.slice(i).match(/^([a-zA-Z_:][a-zA-Z0-9_.:-]*)(\s*=)/);
       if (attrMatch) {
-        tokens.push({ text: attrMatch[1], className: 'text-amber-300' });
-        tokens.push({ text: attrMatch[2], className: 'text-slate-400' });
+        tokens.push({ text: attrMatch[1], className: 'text-amber-700 font-medium' });
+        tokens.push({ text: attrMatch[2], className: 'text-slate-500' });
         i += attrMatch[0].length;
         continue;
       }
     }
 
-    // Numbers
     const numMatch = line.slice(i).match(/^\b\d+(\.\d+)?(px|rem|em|%|vh|vw|fr|s|ms)?\b/);
     if (numMatch) {
-      tokens.push({ text: numMatch[0], className: 'text-amber-300' });
+      tokens.push({ text: numMatch[0], className: 'text-amber-700' });
       i += numMatch[0].length;
       continue;
     }
 
-    // Identifiers / JS keywords
     const wordMatch = line.slice(i).match(/^[a-zA-Z_$][a-zA-Z0-9_$]*/);
     if (wordMatch) {
       const w = wordMatch[0];
-      let cls = 'text-slate-100';
+      let cls = 'text-slate-800';
       if (language === 'javascript') {
-        if (JS_KEYWORDS.has(w)) cls = 'text-purple-300 font-medium';
-        else if (JS_BUILTINS.has(w)) cls = 'text-sky-300';
+        if (JS_KEYWORDS.has(w)) cls = 'text-indigo-700 font-semibold';
+        else if (JS_BUILTINS.has(w)) cls = 'text-sky-700 font-medium';
       } else if (language === 'json' && (w === 'true' || w === 'false' || w === 'null')) {
-        cls = 'text-purple-300 font-medium';
+        cls = 'text-indigo-700 font-semibold';
       }
       tokens.push({ text: w, className: cls });
       i += w.length;
       continue;
     }
 
-    // Single fallback character
-    tokens.push({ text: ch, className: 'text-slate-200' });
+    tokens.push({ text: ch, className: 'text-slate-700' });
     i++;
   }
 
@@ -229,41 +223,41 @@ export const CodeHighlighter: React.FC<CodeHighlighterProps> = ({ code, language
   const lines = code.replace(/\r\n/g, '\n').split('\n');
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950 text-slate-100 overflow-hidden shadow-xs">
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3.5 py-2 text-[11px]">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 text-slate-900 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-100/90 px-3.5 py-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-mono font-bold text-indigo-300 border border-indigo-400/30">
+          <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 border border-slate-200">
             {LANG_LABEL[language]}
           </span>
-          {label && <span className="font-medium text-slate-300">{label}</span>}
+          {label && <span className="font-medium text-slate-700">{label}</span>}
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-emerald-400" />
-              <span className="text-emerald-300">Copied</span>
+              <Check className="h-3 w-3 text-emerald-600" />
+              <span className="text-emerald-700">Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3 w-3" />
+              <Copy className="h-3 w-3 text-slate-500" />
               <span>Copy</span>
             </>
           )}
         </button>
       </div>
-      <div className="overflow-x-auto p-3.5 font-mono text-xs sm:text-[13px] leading-relaxed">
+      <div className="overflow-x-auto bg-white p-3.5 font-mono text-[13px] leading-relaxed">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx}>
-                <td className="select-none pr-3.5 text-right text-[11px] text-slate-600 align-top w-7">
+                <td className="select-none pr-3.5 text-right text-[11px] text-slate-400 align-top w-7">
                   {idx + 1}
                 </td>
-                <td className="whitespace-pre text-slate-100">
+                <td className="whitespace-pre text-slate-800">
                   {line.length === 0
                     ? ' '
                     : tokenizeLine(line, language).map((tok, tIdx) => (

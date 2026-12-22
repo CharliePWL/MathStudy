@@ -1,9 +1,51 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+:root {
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-muted: #f1f5f9;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --border-subtle: #e2e8f0;
+  --brand-math: #4f46e5;
+  --brand-web: #0284c7;
+  --accent-success: #059669;
+}
+
 @layer base {
+  html {
+    font-size: 16px;
+    color-scheme: light;
+  }
+
   body {
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, p {
+    text-wrap: pretty;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--brand-math);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

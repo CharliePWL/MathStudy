@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
   AlertCircle,
   Bug,
@@ -84,6 +84,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(0);
+  const scratchInputId = useId();
 
   const kindMeta = KIND_META[question.kind];
   const hasOptions = Boolean(question.options && question.options.length > 0);
@@ -306,11 +307,15 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
           </div>
         ) : (
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
-            <label className="block text-xs font-semibold text-slate-600">
+            <label
+              htmlFor={scratchInputId}
+              className="block text-xs font-semibold text-slate-600"
+            >
               Active Recall Scratchpad (predict the output or write the fix before revealing):
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
+                id={scratchInputId}
                 type="text"
                 value={scratchDraft}
                 onChange={(e) => setScratchDraft(e.target.value)}
@@ -322,7 +327,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
                   }
                 }}
                 placeholder="Type your prediction or bug fix and press Enter to reveal..."
-                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+                className="flex-1 min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
               />
               <button
                 type="button"
@@ -330,7 +335,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
                   setShowSolution(true);
                   setRevealedSteps(question.steps.length);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shrink-0"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shrink-0"
               >
                 Reveal &amp; Compare
               </button>
@@ -374,7 +379,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
             <button
               type="button"
               onClick={handleToggleSolution}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shadow-2xs"
             >
               {showSolution ? (
                 <>
