@@ -276,6 +276,13 @@ nav a.active { background: #1976d2; }`,
   margin: 16px;
 }`,
         },
+        options: [
+          { id: 'a', label: '350px rendered border-box width (and 250px content width with border-box)' },
+          { id: 'b', label: '370px rendered border-box width (and 230px content width with border-box)' },
+          { id: 'c', label: '402px rendered border-box width (and 198px content width with border-box)' },
+          { id: 'd', label: '335px rendered border-box width (and 265px content width with border-box)' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: '370px rendered border-box width (and 230px content width if switched to border-box)',
         hint: 'In `padding: 20px 30px`, 20px is top/bottom and 30px is left/right. Remember margin sits outside the border.',
         steps: [
@@ -313,6 +320,13 @@ nav a.active { background: #1976d2; }`,
 p#lead.note { color: crimson; }
 .note.special { color: green; }`,
         },
+        options: [
+          { id: 'a', label: 'purple' },
+          { id: 'b', label: 'teal' },
+          { id: 'c', label: 'crimson' },
+          { id: 'd', label: 'green' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: 'crimson',
         hint: 'Count `(IDs, Classes/Pseudo-classes, Elements)` for every rule that matches `<p id="lead" class="note special">`.',
         steps: [
@@ -336,7 +350,7 @@ p#lead.note { color: crimson; }
         difficulty: 'Medium',
         title: 'Broken Specificity Override',
         prompt:
-          'A developer wrote `.btn-danger` below `#sidebar button` expecting the Save button inside `#sidebar` to turn red, but the button stays blue. Explain the bug and how to fix it cleanly without using `!important`.',
+          'A developer wrote `.btn.btn-danger` below `#sidebar button` expecting the Delete button inside `#sidebar` to turn red, but the button stays blue. Which option accurately diagnoses the bug and fixes it cleanly without using `!important`?',
         codeSnippet: {
           language: 'html',
           label: 'index.html + styles.css',
@@ -355,6 +369,13 @@ p#lead.note { color: crimson; }
   }
 </style>`,
         },
+        options: [
+          { id: 'a', label: '.btn.btn-danger only targets elements with two classes; remove .btn so .btn-danger matches.' },
+          { id: 'b', label: '#sidebar button has specificity (1,0,1) which beats .btn.btn-danger (0,2,0); replace #sidebar button with .sidebar .btn (or use #sidebar .btn-danger).' },
+          { id: 'c', label: 'CSS rules inside <style> tags ignore class selectors when an ancestor has an id; move the CSS to an external stylesheet.' },
+          { id: 'd', label: 'background-color cannot override an earlier background-color on <button>; use the background shorthand instead.' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: '#sidebar button has specificity (1,0,1) which beats .btn.btn-danger (0,2,0); lower the base selector to .sidebar .btn or raise the modifier to #sidebar .btn-danger.',
         hint: 'Source order only breaks ties when specificities are equal. Compare `(1,0,1)` against `(0,2,0)`.',
         steps: [
@@ -388,6 +409,13 @@ html { font-size: 16px; }
 .title { font-size: 2rem; }
 .subtitle { font-size: 2em; }`,
         },
+        options: [
+          { id: 'a', label: '.title is 32px and .subtitle is 32px' },
+          { id: 'b', label: '.title is 48px and .subtitle is 32px' },
+          { id: 'c', label: '.title is 32px and .subtitle is 48px' },
+          { id: 'd', label: '.title is 48px and .subtitle is 48px' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: '.title is 32px (2 * 16px root); .subtitle is 48px (2 * 24px parent .card) when nested inside .card.',
         hint: '`rem` always multiplies `html` (`16px`). `em` multiplies the parent element\'s computed font-size (`1.5 * 16px`).',
         steps: [
@@ -466,24 +494,62 @@ html { font-size: 16px; }
       {
         id: 'w02-q08',
         moduleId: 'w02',
-        kind: 'conceptual',
+        kind: 'match',
         difficulty: 'Core',
-        title: 'Normal Flow: Inline vs Block Behavior',
+        title: 'Normal Flow: Block vs Inline vs Inline-Block',
         prompt:
-          'Why do `width: 200px` and `height: 50px` work on a `<div>` or `<p>` in normal flow, yet have no effect when applied directly to an `<a>` or `<span>`?',
-        expectedAnswer: '<div> and <p> default to display: block (respecting width/height and stacking vertically), whereas <a> and <span> default to display: inline (sizing strictly to their content). Setting display: inline-block or block enables width/height.',
-        hint: 'Think about the default `display` value of `<span>` / `<a>` versus `<div>` / `<p>`.',
+          'Match each CSS `display` mode (and its default HTML elements) to how it behaves with `width`, `height`, and normal-flow line wrapping.',
+        matchSpec: {
+          pairs: [
+            {
+              id: 'block',
+              prompt: 'display: block (<div>, <p>)',
+              expectedLabel:
+                'Stacks vertically, expands to fill available width, and respects width, height, and all margins',
+            },
+            {
+              id: 'inline',
+              prompt: 'display: inline (<a>, <span>)',
+              expectedLabel:
+                'Flows inside text lines, sizes strictly to content, and ignores width, height, and top/bottom margin',
+            },
+            {
+              id: 'inline-block',
+              prompt: 'display: inline-block',
+              expectedLabel:
+                'Flows side-by-side on the same line like inline, while respecting width, height, and vertical margins',
+            },
+            {
+              id: 'none',
+              prompt: 'display: none',
+              expectedLabel:
+                'Removes the element from normal flow completely so it takes up zero layout space',
+            },
+          ],
+          bank: [
+            'Flows inside text lines, sizes strictly to content, and ignores width, height, and top/bottom margin',
+            'Removes the element from normal flow completely so it takes up zero layout space',
+            'Stacks vertically, expands to fill available width, and respects width, height, and all margins',
+            'Keeps the element invisible while still reserving its original width and height in the layout',
+            'Flows side-by-side on the same line like inline, while respecting width, height, and vertical margins',
+          ],
+        },
+        expectedAnswer:
+          'block (<div>, <p>) stacks and respects width/height; inline (<a>, <span>) flows inline and ignores width/height; inline-block flows inline while respecting width/height; display: none removes from flow (whereas reserving space is visibility: hidden).',
+        hint: 'Think about the default `display` value of `<span>` / `<a>` versus `<div>` / `<p>`, and which mode combines inline flow with explicit sizing.',
         steps: [
           {
-            title: 'Compare default display modes',
-            explanation: '`<div>` and `<p>` have `display: block`, creating boxes that stack vertically and accept `width`, `height`, and all margins.',
+            title: 'Compare block and inline defaults',
+            explanation:
+              '`<div>` and `<p>` default to `display: block`, creating boxes that stack vertically and accept `width`, `height`, and all margins. `<a>` and `<span>` default to `display: inline`, flowing inside text lines where `width`, `height`, and top/bottom `margin` are ignored.',
           },
           {
-            title: 'Explain inline sizing',
-            explanation: '`<a>` and `<span>` have `display: inline`, flowing inside text lines where `width`, `height`, and top/bottom `margin` are ignored. Using `display: inline-block` (or `block` inside Flexbox) lets them keep width/height.',
+            title: 'Distinguish inline-block and display: none',
+            explanation:
+              '`display: inline-block` keeps elements side by side while honoring `width`/`height`. `display: none` removes an element from flow completely (the distractor about reserving space describes `visibility: hidden`).',
           },
         ],
-        tags: ['normal-flow', 'display', 'conceptual'],
+        tags: ['normal-flow', 'display', 'match'],
       },
     ],
   },
@@ -717,7 +783,7 @@ main   { grid-area: main; }
         difficulty: 'Medium',
         title: 'Wrong Flexbox Axis Under flex-direction: column',
         prompt:
-          'A developer wants to center a stack of cards **horizontally** inside a vertical column flex container, so they wrote `justify-content: center`, but the cards stay stuck to the left edge. What is the bug, and which property fixes it?',
+          'A developer wants to center a stack of cards **horizontally** inside a vertical column flex container, so they wrote `justify-content: center`, but the cards stay stuck to the left edge. Which option identifies the bug and the right fix?',
         codeSnippet: {
           language: 'css',
           label: 'column-flex.css',
@@ -728,6 +794,13 @@ main   { grid-area: main; }
   min-height: 400px;
 }`,
         },
+        options: [
+          { id: 'a', label: 'flex-direction: column makes the main axis vertical, so justify-content centers vertically; use align-items: center for horizontal centering.' },
+          { id: 'b', label: 'justify-content only works when flex-wrap: wrap is also declared; add flex-wrap: wrap.' },
+          { id: 'c', label: 'Flexbox cannot center items horizontally in column mode; switch to display: block and margin: 0 auto on .column-box.' },
+          { id: 'd', label: 'Replace justify-content: center with justify-items: center, which controls horizontal alignment in Flexbox.' },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: 'flex-direction: column makes the main axis vertical, so justify-content centers vertically. Use align-items: center to center horizontally along the cross axis.',
         hint: 'Always ask: which direction is the main axis right now?',
         steps: [
@@ -761,6 +834,13 @@ main   { grid-area: main; }
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
 }`,
         },
+        options: [
+          { id: 'a', label: '3 columns, each 300px wide' },
+          { id: 'b', label: '3 columns, each ~286.67px wide' },
+          { id: 'c', label: '4 columns, each 225px wide' },
+          { id: 'd', label: '3 columns, each 250px wide with 150px empty space on the right' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: '3 columns, each ~286.67px wide (because 4 columns need 4*250 + 3*20 = 1060px > 900px, while 3 columns take (900 - 40) / 3 = 286.67px).',
         hint: 'Check if 4 columns of 250px PLUS three 20px gaps fit inside 900px.',
         steps: [
@@ -796,6 +876,13 @@ main   { grid-area: main; }
     <link rel="stylesheet" href="styles.css" />
   </head>`,
         },
+        options: [
+          { id: 'a', label: '<meta name="responsive" content="true" />' },
+          { id: 'b', label: '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' },
+          { id: 'c', label: '<meta http-equiv="mobile-width" content="device-width" />' },
+          { id: 'd', label: '<link rel="viewport" href="mobile.css" />' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: 'Missing <meta name="viewport" content="width=device-width, initial-scale=1.0" /> inside <head>.',
         hint: 'Look inside `<head>`—mobile browsers simulate a ~980px desktop screen unless told otherwise.',
         steps: [
@@ -836,6 +923,13 @@ h1 { display: none; }
   h1:nth-of-type(3) { display: block; }
 }`,
         },
+        options: [
+          { id: 'a', label: 'Mobile' },
+          { id: 'b', label: 'Tablet' },
+          { id: 'c', label: 'Desktop' },
+          { id: 'd', label: 'None — all three headings remain hidden' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: 'The second <h1> ("Tablet") is visible.',
         hint: 'Check which width condition includes `800px`.',
         steps: [
@@ -946,6 +1040,13 @@ h1 { display: none; }
         title: 'auto-fit vs auto-fill in CSS Grid',
         prompt:
           'In `grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))`, what happens when a `1200px` wide container holds only **2** cards, compared to using `auto-fill`?',
+        options: [
+          { id: 'a', label: 'auto-fit collapses empty tracks to 0 so the 2 cards stretch to fill 1200px; auto-fill keeps empty tracks reserved, leaving blank space on the right.' },
+          { id: 'b', label: 'auto-fill collapses empty tracks so the 2 cards fill 1200px; auto-fit keeps the 2 cards capped at 250px wide on the left.' },
+          { id: 'c', label: 'Both auto-fit and auto-fill render identically whenever there are fewer items than available columns.' },
+          { id: 'd', label: 'auto-fit stacks the 2 cards into two separate rows, while auto-fill places them side-by-side.' },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: 'auto-fit collapses empty tracks to 0 so the 2 cards stretch to fill the full 1200px width; auto-fill keeps the empty 250px+ tracks reserved, leaving blank space on the right.',
         hint: 'Think "fit" stretches the existing items to fit the container, while "fill" fills the row with ghost tracks.',
         steps: [
@@ -1150,7 +1251,7 @@ a:active { color: #dc2626; }
         difficulty: 'Medium',
         title: 'Accessibility Bugs in Navigation & Action Controls',
         prompt:
-          'Identify **three** accessibility problems in this HTML/CSS snippet and explain how to fix each one.',
+          'Which option accurately identifies and fixes **three** accessibility problems in this HTML/CSS snippet?',
         codeSnippet: {
           language: 'html',
           label: 'bad-a11y.html',
@@ -1162,6 +1263,13 @@ a:active { color: #dc2626; }
 </div>
 <div class="button" onclick="save()">Save Changes</div>`,
         },
+        options: [
+          { id: 'a', label: 'Change link color to #cbd5e1, shorten "Click here" to "PDF", and add tabindex="-1" on <div class="button">.' },
+          { id: 'b', label: 'Keep outline: none for cleaner styling, wrap <a> in a <span>, and add role="link" to <div class="button">.' },
+          { id: 'c', label: 'Restore visible :focus outline & >= 4.5:1 link contrast, use descriptive link text (e.g. "Download guide (PDF)"), and replace <div class="nav"> / <div class="button"> with <nav> and <button>.' },
+          { id: 'd', label: 'Move <style> below the HTML, add target="_blank" to "Click here", and give <div class="button"> a positive tabindex="1".' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: '1) outline: none removes keyboard focus indicator & #94a3b8 on #ffffff fails WCAG 4.5:1 contrast (~2.56:1); 2) "Click here" is non-descriptive link text; 3) <div class="button"> is not keyboard-focusable/semantic (replace with <button> and <nav>).',
         hint: 'Check focus visibility & contrast, link clarity, and semantic HTML tags.',
         steps: [
@@ -1267,26 +1375,62 @@ a:active { color: #dc2626; }
       {
         id: 'w06-q05',
         moduleId: 'w06',
-        kind: 'conceptual',
+        kind: 'match',
         difficulty: 'Medium',
-        title: 'Usability Testing vs Heuristic Evaluation',
+        title: 'Usability Testing, Heuristic Evaluation & WCAG Audits',
         prompt:
-          'Compare **usability testing** and **heuristic evaluation**. When conducting a usability test with a participant, why must the facilitator avoid guiding the user?',
-        expectedAnswer: 'Heuristic evaluation is an expert inspection against principles (like Nielsen\'s 10) without users; usability testing observes real users completing realistic tasks. Guiding the user hides real confusion and invalidates the test results.',
-        hint: 'One involves real users attempting tasks; the other is an expert checklist review.',
+          'Match each UX or accessibility evaluation concept to its accurate definition or best practice.',
+        matchSpec: {
+          pairs: [
+            {
+              id: 'heuristic',
+              prompt: 'Heuristic Evaluation',
+              expectedLabel:
+                'Expert inspection of an interface against usability rules (e.g., Nielsen\'s 10) without recruiting users',
+            },
+            {
+              id: 'usability',
+              prompt: 'Usability Testing',
+              expectedLabel:
+                'Observing real users attempting realistic tasks ("think aloud") to uncover confusion and friction',
+            },
+            {
+              id: 'facilitator',
+              prompt: 'Non-Leading Facilitation',
+              expectedLabel:
+                'Avoid guiding or hinting where to click during a test so you measure UI clarity rather than your hints',
+            },
+            {
+              id: 'wcag-manual',
+              prompt: 'Manual WCAG Contrast & Tab Audit',
+              expectedLabel:
+                'Verifying >= 4.5:1 text contrast over images/gradients, meaningful alt text, and keyboard flow beyond Lighthouse',
+            },
+          ],
+          bank: [
+            'Observing real users attempting realistic tasks ("think aloud") to uncover confusion and friction',
+            'Verifying >= 4.5:1 text contrast over images/gradients, meaningful alt text, and keyboard flow beyond Lighthouse',
+            'Expert inspection of an interface against usability rules (e.g., Nielsen\'s 10) without recruiting users',
+            'Asking users which color theme they prefer in a poll instead of watching them perform tasks',
+            'Avoid guiding or hinting where to click during a test so you measure UI clarity rather than your hints',
+          ],
+        },
+        expectedAnswer:
+          'Heuristic evaluation inspects against principles (like Nielsen\'s 10) without users; usability testing observes real users on realistic tasks; facilitators must avoid guiding participants; manual WCAG audits catch contrast/alt/tab issues Lighthouse misses.',
+        hint: 'One involves real users attempting tasks without hints; another is an expert checklist review; and automated tools cannot check everything in WCAG.',
         steps: [
           {
-            title: 'Contrast the two methods',
+            title: 'Contrast heuristic evaluation and usability testing',
             explanation:
               '**Heuristic evaluation** reviews an interface against usability rules (e.g. Nielsen\'s 10 heuristics) quickly without recruiting users. **Usability testing** gives real users realistic tasks and observes where they succeed or struggle.',
           },
           {
-            title: 'Explain non-interference',
+            title: 'Explain non-interference & manual WCAG checks',
             explanation:
-              'If you hint where to click during a usability test, you measure your hints instead of the UI\'s clarity. Encouraging "think-aloud" lets you hear their mental model without steering them.',
+              'If you hint where to click during a usability test, you measure your hints instead of the UI\'s clarity—encourage "think-aloud" without steering. Manual WCAG checks verify contrast over images/gradients, alt quality, and logical Tab flow that Lighthouse cannot judge.',
           },
         ],
-        tags: ['usability-testing', 'heuristic-evaluation', 'ux'],
+        tags: ['usability-testing', 'heuristic-evaluation', 'wcag', 'ux', 'match'],
       },
       {
         id: 'w06-q06',
@@ -1470,7 +1614,7 @@ input:user-valid {
         difficulty: 'Medium',
         title: 'Premature Error Styling & Unresponsive Side-by-Side Fields',
         prompt:
-          'This Project 2 CSS creates two usability issues: (1) every required input immediately turns bright red as soon as the page loads, and (2) the First/Last Name columns overflow horizontally on a 360px phone. Identify both bugs and fix them without JavaScript.',
+          'This Project 2 CSS creates two usability issues: (1) every required input immediately turns bright red as soon as the page loads, and (2) the First/Last Name columns overflow horizontally on a 360px phone. Which fix resolves both issues without JavaScript?',
         codeSnippet: {
           language: 'css',
           label: 'signup-bug.css',
@@ -1484,6 +1628,13 @@ input:invalid {
   border: 2px solid red;
 }`,
         },
+        options: [
+          { id: 'a', label: 'Start .name-row at 1fr mobile-first with @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }, and use input:user-invalid (or input:not(:placeholder-shown):invalid).' },
+          { id: 'b', label: 'Change 300px 300px to 180px 180px so two columns equal 360px, and replace input:invalid with input:required.' },
+          { id: 'c', label: 'Add overflow-x: hidden on body to clip the 616px grid, and replace input:invalid with input:empty.' },
+          { id: 'd', label: 'Switch .name-row to display: inline-block, and add novalidate to <form> so :invalid stops matching.' },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: '1) Fixed 300px 300px grid overflows 360px mobile screens—start with 1fr mobile-first and use @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }. 2) input:invalid fires immediately on empty required fields; use input:user-invalid (or input:not(:placeholder-shown):invalid).',
         hint: 'Add up `300 + 300 + 16` vs `360px`, and think about when `:invalid` matches an untouched required input.',
         steps: [
@@ -1563,6 +1714,13 @@ input:invalid {
         title: 'Combining Heuristic Evaluation, Lighthouse & Usability Tests',
         prompt:
           'Why is it valuable to use **all three**—heuristic evaluation, Lighthouse, and a quick usability test—when iterating on a responsive account creation form?',
+        options: [
+          { id: 'a', label: 'They are redundant backups; using all three just ensures at least one tool runs if another fails to load.' },
+          { id: 'b', label: 'Chrome DevTools refuses to compute a Lighthouse score until heuristic evaluation and usability results are uploaded.' },
+          { id: 'c', label: 'Each catches different flaws: Lighthouse flags technical/a11y regressions, heuristic evaluation spots UI clarity/error-prevention issues, and usability testing exposes real human friction.' },
+          { id: 'd', label: 'Heuristic evaluation fixes mobile breakpoints, Lighthouse generates semantic HTML, and usability testing replaces WCAG contrast checks.' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: 'Each catches different flaws: Lighthouse flags technical/a11y regressions (labels, contrast, lang); heuristic evaluation catches UI clarity/consistency/error-prevention issues; usability testing reveals real human confusion and mobile friction.',
         hint: 'Think about the blind spots of automated tools vs solo expert checks vs real users.',
         steps: [

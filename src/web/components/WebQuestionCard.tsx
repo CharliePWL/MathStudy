@@ -1,6 +1,7 @@
-import React, { useId, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   Bug,
   CheckCircle2,
   ChevronDown,
@@ -8,9 +9,11 @@ import {
   Circle,
   Eye,
   EyeOff,
+  GripVertical,
   HelpCircle,
   Lightbulb,
   Play,
+  RotateCcw,
   Terminal,
 } from 'lucide-react';
 import { WebPracticeQuestion, WebProblemStatus, WebQuestionKind } from '../types';
@@ -57,9 +60,14 @@ const KIND_META: Record<WebQuestionKind, { label: string; style: string; icon: R
     icon: <Play className="h-3 w-3" />,
   },
   fill_blanks: {
-    label: 'Fill in Blanks',
+    label: 'Drag & Drop Blanks',
     style: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    icon: <Play className="h-3 w-3" />,
+    icon: <GripVertical className="h-3 w-3" />,
+  },
+  match: {
+    label: 'Drag & Drop Match',
+    style: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+    icon: <GripVertical className="h-3 w-3" />,
   },
 };
 
@@ -80,18 +88,60 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
   const [checkedOptionState, setCheckedOptionState] = useState<'idle' | 'correct' | 'incorrect'>(
     'idle'
   );
-  const [scratchDraft, setScratchDraft] = useState('');
+
+  // Drag & Drop / Click-to-place state for fill_blanks
+  const blankCount = question.fillBlanksSpec?.expected.length ?? 0;
+  const [blankValues, setBlankValues] = useState<(string | null)[]>(() =>
+    Array(blankCount).fill(null)
+  );
+  const [activeToken, setActiveToken] = useState<string | null>(null);
+  const [blankCheckResults, setBlankCheckResults] = useState<('correct' | 'incorrect')[] | null>(
+    null
+  );
+
+  // Drag & Drop / Click-to-place state for match
+  const [matchValues, setMatchValues] = useState<Record<string, string | null>>({});
+  const [activeMatchToken, setActiveMatchToken] = useState<string | null>(null);
+  const [matchCheckResults, setMatchCheckResults] = useState<
+    Record<string, 'correct' | 'incorrect'> | null
+  >(null);
+
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(0);
-  const scratchInputId = useId();
 
   const kindMeta = KIND_META[question.kind];
+  const hasFillBlanks = Boolean(question.fillBlanksSpec);
+  const hasMatch = Boolean(question.matchSpec);
   const hasOptions = Boolean(question.options && question.options.length > 0);
   const isMultiSelect =
-    question.kind === 'mcq_multi' ||
-    question.kind === 'true_false' ||
-    (question.correctOptionIds?.length ?? 0) > 1;
+    question.kind === 'mcq_multi' || (question.correctOptionIds?.length ?? 0) > 1;
+
+  // Unused bank tokens for fill_blanks
+  const availableBlankTokens = useMemo(() => {
+    if (!question.fillBlanksSpec) return [];
+    const usedCounts = new Map<string, number>();
+    for (const v of blankValues) {
+      if (v !== null) usedCounts.set(v, (usedCounts.get(v) ?? 0) + 1);
+    }
+    const remaining: { token: string; key: string }[] = [];
+    const seen = new Map<string, number>();
+    for (const tok of question.fillBlanksSpec.bank) {
+      const idx = seen.get(tok) ?? 0;
+      seen.set(tok, idx + 1);
+      if (idx >= (usedCounts.get(tok) ?? 0)) {
+        remaining.push({ token: tok, key: `${tok}-${idx}` });
+      }
+    }
+    return remaining;
+  }, [question.fillBlanksSpec, blankValues]);
+
+  // Unused bank labels for match
+  const availableMatchTokens = useMemo(() => {
+    if (!question.matchSpec) return [];
+    const used = new Set(Object.values(matchValues).filter((v): v is string => Boolean(v)));
+    return question.matchSpec.bank.filter((label) => !used.has(label));
+  }, [question.matchSpec, matchValues]);
 
   const toggleOption = (optId: string) => {
     setCheckedOptionState('idle');
@@ -116,6 +166,65 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
     setCheckedOptionState(matches ? 'correct' : 'incorrect');
   };
 
+  const placeBlankToken = (slotIdx: number, token: string) => {
+    setBlankCheckResults(null);
+    setBlankValues((prev) => {
+      const next = [...prev];
+      next[slotIdx] = token;
+      return next;
+    });
+    setActiveToken(null);
+  };
+
+  const clearBlankSlot = (slotIdx: number) => {
+    setBlankCheckResults(null);
+    setBlankValues((prev) => {
+      const next = [...prev];
+      next[slotIdx] = null;
+      return next;
+    });
+  };
+
+  const handleCheckBlanks = () => {
+    if (!question.fillBlanksSpec) return;
+    const res = question.fillBlanksSpec.expected.map((exp, idx) =>
+      blankValues[idx] === exp ? 'correct' : 'incorrect'
+    );
+    setBlankCheckResults(res);
+  };
+
+  const resetBlanks = () => {
+    setBlankValues(Array(blankCount).fill(null));
+    setBlankCheckResults(null);
+    setActiveToken(null);
+  };
+
+  const placeMatchToken = (pairId: string, label: string) => {
+    setMatchCheckResults(null);
+    setMatchValues((prev) => ({ ...prev, [pairId]: label }));
+    setActiveMatchToken(null);
+  };
+
+  const clearMatchSlot = (pairId: string) => {
+    setMatchCheckResults(null);
+    setMatchValues((prev) => ({ ...prev, [pairId]: null }));
+  };
+
+  const handleCheckMatch = () => {
+    if (!question.matchSpec) return;
+    const res: Record<string, 'correct' | 'incorrect'> = {};
+    for (const p of question.matchSpec.pairs) {
+      res[p.id] = matchValues[p.id] === p.expectedLabel ? 'correct' : 'incorrect';
+    }
+    setMatchCheckResults(res);
+  };
+
+  const resetMatches = () => {
+    setMatchValues({});
+    setMatchCheckResults(null);
+    setActiveMatchToken(null);
+  };
+
   const handleToggleSolution = () => {
     if (showSolution) {
       setShowSolution(false);
@@ -133,6 +242,12 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
       setRevealedSteps((n) => n + 1);
     }
   };
+
+  const blanksAllCorrect =
+    blankCheckResults !== null && blankCheckResults.every((r) => r === 'correct');
+  const matchAllCorrect =
+    matchCheckResults !== null &&
+    Object.values(matchCheckResults).every((r) => r === 'correct');
 
   return (
     <article
@@ -173,7 +288,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
           <h3 className="text-base sm:text-lg font-semibold text-slate-900">{question.title}</h3>
         </div>
 
-        {/* Status Buttons: Mastered / Needs Review / Unseen */}
+        {/* Status Buttons */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
@@ -228,8 +343,257 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
           />
         )}
 
-        {/* Interactive Options or Active-Recall Scratchpad */}
-        {hasOptions && question.options ? (
+        {/* Drag-and-Drop Fill in the Blanks */}
+        {hasFillBlanks && question.fillBlanksSpec && (
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600">
+                Drag a tile into each blank (or click a tile, then click a blank):
+              </span>
+              <button
+                type="button"
+                onClick={resetBlanks}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" /> Reset blanks
+              </button>
+            </div>
+
+            {/* Blank Sentence / Code Line */}
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 font-mono text-xs sm:text-sm text-slate-900 leading-loose flex flex-wrap items-center gap-1.5">
+              {question.fillBlanksSpec.segments.map((seg, sIdx) => {
+                if (typeof seg.blankIndex === 'number') {
+                  const idx = seg.blankIndex;
+                  const val = blankValues[idx];
+                  const res = blankCheckResults?.[idx];
+                  return (
+                    <button
+                      key={`blank-${sIdx}`}
+                      type="button"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const tok = e.dataTransfer.getData('text/plain');
+                        if (tok) placeBlankToken(idx, tok);
+                      }}
+                      onClick={() => {
+                        if (activeToken !== null) {
+                          placeBlankToken(idx, activeToken);
+                        } else if (val !== null) {
+                          clearBlankSlot(idx);
+                        }
+                      }}
+                      title={val ? 'Click to remove tile' : 'Drop or click to place selected tile'}
+                      className={`inline-flex min-w-[76px] min-h-[34px] items-center justify-center rounded-lg border-2 px-2.5 py-1 font-mono text-xs font-bold transition cursor-pointer ${
+                        res === 'correct'
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                          : res === 'incorrect'
+                          ? 'border-rose-400 bg-rose-50 text-rose-800'
+                          : val
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-900'
+                          : activeToken
+                          ? 'border-dashed border-sky-500 bg-sky-50/70 text-sky-700'
+                          : 'border-dashed border-slate-300 bg-slate-50 text-slate-400'
+                      }`}
+                    >
+                      {val ?? `Blank ${idx + 1}`}
+                    </button>
+                  );
+                }
+                return (
+                  <span key={`txt-${sIdx}`} className="whitespace-pre-wrap">
+                    {seg.text}
+                  </span>
+                );
+              })}
+            </div>
+
+            {/* Draggable Token Bank */}
+            <div className="flex flex-wrap items-center gap-2">
+              {availableBlankTokens.map(({ token, key }) => {
+                const isPicked = activeToken === token;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', token);
+                      setActiveToken(token);
+                    }}
+                    onClick={() => setActiveToken((prev) => (prev === token ? null : token))}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 font-mono text-xs font-semibold transition cursor-grab active:cursor-grabbing ${
+                      isPicked
+                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                        : 'border-slate-300 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/50'
+                    }`}
+                  >
+                    <GripVertical className="h-3 w-3 opacity-60" />
+                    {token}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleCheckBlanks}
+                disabled={blankValues.some((v) => v === null)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer shadow-2xs"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Check Blanks
+              </button>
+
+              {blanksAllCorrect && (
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                  <span>All blanks placed correctly!</span>
+                  {status !== 'mastered' && (
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(question.id, 'mastered')}
+                      className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] text-white hover:bg-emerald-500 cursor-pointer"
+                    >
+                      Mark Mastered
+                    </button>
+                  )}
+                </div>
+              )}
+              {blankCheckResults && !blanksAllCorrect && (
+                <span className="text-xs font-semibold text-amber-700">
+                  Check the highlighted blank(s) and try swapping tiles.
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Drag-and-Drop Classify / Match */}
+        {hasMatch && question.matchSpec && (
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600">
+                Drag each description card onto its matching item (or click card, then click target):
+              </span>
+              <button
+                type="button"
+                onClick={resetMatches}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" /> Reset matches
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {question.matchSpec.pairs.map((pair) => {
+                const chosen = matchValues[pair.id] ?? null;
+                const res = matchCheckResults?.[pair.id];
+                return (
+                  <div
+                    key={pair.id}
+                    className="grid grid-cols-1 sm:grid-cols-[minmax(140px,1fr)_auto_minmax(200px,1.5fr)] items-center gap-2"
+                  >
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900">
+                      {pair.prompt}
+                    </div>
+                    <ArrowRight className="hidden sm:block h-4 w-4 text-slate-400" />
+                    <button
+                      type="button"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const tok = e.dataTransfer.getData('text/plain');
+                        if (tok) placeMatchToken(pair.id, tok);
+                      }}
+                      onClick={() => {
+                        if (activeMatchToken !== null) {
+                          placeMatchToken(pair.id, activeMatchToken);
+                        } else if (chosen !== null) {
+                          clearMatchSlot(pair.id);
+                        }
+                      }}
+                      className={`min-h-[40px] rounded-lg border-2 px-3 py-2 text-left text-xs font-medium transition cursor-pointer ${
+                        res === 'correct'
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                          : res === 'incorrect'
+                          ? 'border-rose-400 bg-rose-50 text-rose-900'
+                          : chosen
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-950'
+                          : activeMatchToken
+                          ? 'border-dashed border-sky-500 bg-sky-50/70 text-sky-700'
+                          : 'border-dashed border-slate-300 bg-white text-slate-400'
+                      }`}
+                    >
+                      {chosen ?? 'Drop matching card here…'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {availableMatchTokens.map((label) => {
+                const isPicked = activeMatchToken === label;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', label);
+                      setActiveMatchToken(label);
+                    }}
+                    onClick={() => setActiveMatchToken((prev) => (prev === label ? null : label))}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-grab active:cursor-grabbing ${
+                      isPicked
+                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                        : 'border-slate-300 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/50'
+                    }`}
+                  >
+                    <GripVertical className="h-3 w-3 opacity-60 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleCheckMatch}
+                disabled={question.matchSpec.pairs.some((p) => !matchValues[p.id])}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer shadow-2xs"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Check Matches
+              </button>
+
+              {matchAllCorrect && (
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                  <span>All pairs matched correctly!</span>
+                  {status !== 'mastered' && (
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(question.id, 'mastered')}
+                      className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] text-white hover:bg-emerald-500 cursor-pointer"
+                    >
+                      Mark Mastered
+                    </button>
+                  )}
+                </div>
+              )}
+              {matchCheckResults && !matchAllCorrect && (
+                <span className="text-xs font-semibold text-amber-700">
+                  One or more matches are off — click a matched slot to swap it.
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Multiple Choice / True-False Options */}
+        {!hasFillBlanks && !hasMatch && hasOptions && question.options && (
           <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
             <div className="text-xs font-semibold text-slate-600">
               {isMultiSelect ? 'Select all matching answers:' : 'Choose one answer:'}
@@ -256,7 +620,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => toggleOption(opt.id)}
-                    className={`flex w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left text-xs sm:text-sm transition cursor-pointer ${optClass}`}
+                    className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left text-xs sm:text-sm transition cursor-pointer ${optClass}`}
                   >
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold uppercase ${
@@ -278,10 +642,10 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
                 type="button"
                 onClick={handleCheckOptions}
                 disabled={selectedIds.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer shadow-2xs"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer shadow-2xs"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Check Selection
+                Check Answer
               </button>
 
               {checkedOptionState === 'correct' && (
@@ -305,42 +669,6 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
               )}
             </div>
           </div>
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
-            <label
-              htmlFor={scratchInputId}
-              className="block text-xs font-semibold text-slate-600"
-            >
-              Active Recall Scratchpad (predict the output or write the fix before revealing):
-            </label>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                id={scratchInputId}
-                type="text"
-                value={scratchDraft}
-                onChange={(e) => setScratchDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    setShowSolution(true);
-                    setRevealedSteps(question.steps.length);
-                  }
-                }}
-                placeholder="Type your prediction or bug fix and press Enter to reveal..."
-                className="flex-1 min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setShowSolution(true);
-                  setRevealedSteps(question.steps.length);
-                }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer shrink-0"
-              >
-                Reveal &amp; Compare
-              </button>
-            </div>
-          </div>
         )}
 
         {/* Controls Bar */}
@@ -350,7 +678,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowHint((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border transition cursor-pointer ${
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border transition cursor-pointer ${
                   showHint
                     ? 'bg-amber-500 text-white border-amber-500'
                     : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
@@ -367,7 +695,7 @@ export const WebQuestionCard: React.FC<WebQuestionCardProps> = ({
               <button
                 type="button"
                 onClick={handleRevealNextStep}
-                className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 transition cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 transition cursor-pointer"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
                 {showSolution

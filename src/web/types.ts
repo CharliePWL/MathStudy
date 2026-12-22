@@ -7,7 +7,8 @@ export type WebQuestionKind =
   | 'mcq_single'
   | 'mcq_multi'
   | 'true_false'
-  | 'fill_blanks';
+  | 'fill_blanks'
+  | 'match';
 
 export type WebCodeLanguage = 'html' | 'css' | 'javascript' | 'json' | 'bash' | 'text';
 
@@ -53,6 +54,26 @@ export interface WebQuestionOption {
   label: string;
 }
 
+export interface WebDragBlankSegment {
+  text?: string;
+  blankIndex?: number;
+}
+
+export interface WebFillBlanksSpec {
+  segments: WebDragBlankSegment[];
+  bank: string[];
+  expected: string[];
+}
+
+export interface WebMatchSpec {
+  pairs: {
+    id: string;
+    prompt: string;
+    expectedLabel: string;
+  }[];
+  bank: string[];
+}
+
 export interface WebPracticeQuestion {
   id: string;
   moduleId: string;
@@ -63,6 +84,8 @@ export interface WebPracticeQuestion {
   codeSnippet?: WebCodeBlock;
   options?: WebQuestionOption[];
   correctOptionIds?: string[];
+  fillBlanksSpec?: WebFillBlanksSpec;
+  matchSpec?: WebMatchSpec;
   expectedAnswer: string;
   hint?: string;
   steps: WebSolutionStep[];

@@ -258,6 +258,13 @@ for (let i = 0; i < scores.length; i++) {
 
 console.log(passed);`,
         },
+        options: [
+          { id: 'a', label: '1' },
+          { id: 'b', label: '2' },
+          { id: 'c', label: '3' },
+          { id: 'd', label: '4' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: '2',
         hint: 'Check each element of scores against >= 10 and count how many times passed++ executes.',
         steps: [
@@ -300,6 +307,13 @@ function foo() {
 foo();
 console.log(x);`,
         },
+        options: [
+          { id: 'a', label: '3, 2, 1' },
+          { id: 'b', label: '3, 3, 1' },
+          { id: 'c', label: '3, 2, 2' },
+          { id: 'd', label: '1, 3, 2' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: '3\n2\n2',
         hint: 'Distinguish between reassigning an outer variable (x = 2) and declaring a new block-scoped variable (let x = 3).',
         steps: [
@@ -336,6 +350,13 @@ for (let i = 1; i <= nums.length; i++) {
 
 console.log(sum);`,
         },
+        options: [
+          { id: 'a', label: '60' },
+          { id: 'b', label: '50' },
+          { id: 'c', label: 'undefined' },
+          { id: 'd', label: 'NaN' },
+        ],
+        correctOptionIds: ['d'],
         expectedAnswer: 'NaN',
         hint: 'What value does nums[3] return when nums has indices 0, 1, and 2?',
         steps: [
@@ -371,6 +392,13 @@ items.push("Mug");
 
 console.log(items.length, copy[1]);`,
         },
+        options: [
+          { id: 'a', label: '3 Book' },
+          { id: 'b', label: '2 Book' },
+          { id: 'c', label: '2 Mug' },
+          { id: 'd', label: 'TypeError: Assignment to constant variable' },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: '3 Book',
         hint: 'Assigning const copy = items copies the reference to the same array in memory, not a clone.',
         steps: [
@@ -410,6 +438,13 @@ const step = makeCounter(5);
 console.log(step());
 console.log(step());`,
         },
+        options: [
+          { id: 'a', label: '5, then 7' },
+          { id: 'b', label: '7, then 7' },
+          { id: 'c', label: '7, then 9' },
+          { id: 'd', label: '2, then 4' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: '7\n9',
         hint: 'The returned arrow function keeps access to the count variable created during makeCounter(5).',
         steps: [
@@ -448,6 +483,13 @@ for (const v of values) {
 
 console.log(truthyCount, "5" == 5, "5" === 5, null == undefined);`,
         },
+        options: [
+          { id: 'a', label: '0 true false true' },
+          { id: 'b', label: '1 true false true' },
+          { id: 'c', label: '1 false false false' },
+          { id: 'd', label: '2 true false false' },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: '1 true false true',
         hint: '0, "", null, and undefined are all falsy—what about the non-empty string "0"?',
         steps: [
@@ -486,6 +528,25 @@ for (let i = 0; i < points.length; i++) {
 
 console.log(passed);`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'Line 4 uses i < points.length instead of i <= points.length; change the condition to i <= points.length.',
+          },
+          {
+            id: 'b',
+            label: 'Line 2 declares const passed = 0, so passed++ throws TypeError: Assignment to constant variable; change it to let passed = 0.',
+          },
+          {
+            id: 'c',
+            label: 'Line 1 declares points with const, so points[i] cannot be read in a loop; change const points to let points.',
+          },
+          {
+            id: 'd',
+            label: 'Line 5 uses >= 10, which causes string coercion; change it to === 10.',
+          },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: 'Line 2 declares const passed = 0, so passed++ throws TypeError: Assignment to constant variable. Change it to let passed = 0.',
         hint: 'Look closely at how passed is declared versus how it is updated inside the loop.',
         steps: [
@@ -526,6 +587,25 @@ console.log(passed);`,
 
 console.log(checkRole("student"));`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'Line 2 uses single = (assignment), setting role to "admin" (truthy) so it always returns "Full access"; fix: if (role === "admin").',
+          },
+          {
+            id: 'b',
+            label: 'Line 2 uses = instead of ==, which compares only types; fix: if (role == "student").',
+          },
+          {
+            id: 'c',
+            label: 'Line 5 is missing an else keyword, so "Guest access" is unreachable; wrap line 5 in else { ... }.',
+          },
+          {
+            id: 'd',
+            label: 'Line 1 needs a string type annotation (role: string) so JavaScript compares text properly.',
+          },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: 'Line 2 uses single = (assignment) instead of === (strict equality). role = "admin" overwrites role with "admin", which is truthy, so it always returns "Full access". Fix: if (role === "admin").',
         hint: 'Count the equals signs inside the if (...) condition.',
         steps: [
@@ -828,6 +908,25 @@ saveBtn.addEventListener("click", () => {
   saveBtn.textContent = "Saved!";
 });`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'querySelector("btn") returns a NodeList instead of a single element; use querySelectorAll("btn")[0].',
+          },
+          {
+            id: 'b',
+            label: 'addEventListener("click", ...) requires a named function instead of an arrow function.',
+          },
+          {
+            id: 'c',
+            label: 'document.querySelector("btn") looks for a <btn> tag instead of class="btn", returning null; fix with document.querySelector(".btn").',
+          },
+          {
+            id: 'd',
+            label: 'saveBtn.textContent = "Saved!" throws on <button> elements; use saveBtn.value = "Saved!" instead.',
+          },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: 'document.querySelector("btn") looks for a <btn> tag instead of class="btn", returning null and causing TypeError on addEventListener. Fix: document.querySelector(".btn").',
         hint: 'What CSS selector prefix selects a class attribute?',
         steps: [
@@ -867,6 +966,25 @@ function calculateBMI() {
 
 btn.addEventListener("click", calculateBMI());`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'calculateBMI is declared with function instead of const, so it cannot be passed to addEventListener.',
+          },
+          {
+            id: 'b',
+            label: 'document.querySelector("#calc-btn") must be replaced with document.getElementById("#calc-btn").',
+          },
+          {
+            id: 'c',
+            label: 'The event name in addEventListener must be "onclick" instead of "click".',
+          },
+          {
+            id: 'd',
+            label: 'calculateBMI() invokes the function immediately on load and passes undefined; pass the reference without parentheses: btn.addEventListener("click", calculateBMI).',
+          },
+        ],
+        correctOptionIds: ['d'],
         expectedAnswer: 'calculateBMI() invokes the function immediately and passes undefined to addEventListener. Pass the function reference without parentheses: btn.addEventListener("click", calculateBMI).',
         hint: 'Look at the parentheses on the second argument of addEventListener.',
         steps: [
@@ -905,6 +1023,25 @@ form.addEventListener("submit", () => {
   output.textContent = "Form submitted!";
 });`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'The listener is missing the event parameter and event.preventDefault(), so the browser reloads the page on submit.',
+          },
+          {
+            id: 'b',
+            label: 'Forms only emit "click" events, not "submit"; listen for "click" on #signup-form instead.',
+          },
+          {
+            id: 'c',
+            label: 'textContent clears after submit; use output.innerHTML = "Form submitted!" to persist it.',
+          },
+          {
+            id: 'd',
+            label: 'You must call form.reset() before updating output.textContent to stop the page reload.',
+          },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: 'The submit listener is missing event.preventDefault(). Accept the event parameter and call event.preventDefault() to prevent the default page reload.',
         hint: 'What is the browser’s default behavior when a <form> is submitted?',
         steps: [
@@ -942,6 +1079,25 @@ localStorage.setItem("tasks", JSON.stringify(savedTasks));
 const tasks = localStorage.getItem("tasks");
 tasks.push("Sleep");`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'localStorage.setItem("tasks", ...) converts arrays to undefined; use sessionStorage instead.',
+          },
+          {
+            id: 'b',
+            label: 'localStorage.getItem("tasks") returns a JSON string, not an array, so .push() throws TypeError; parse it with JSON.parse(...) and guard against null.',
+          },
+          {
+            id: 'c',
+            label: 'const tasks locks the array against .push(); change const tasks to let tasks.',
+          },
+          {
+            id: 'd',
+            label: 'Arrays cannot be serialized with JSON.stringify(); store each task under a separate key.',
+          },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer: 'localStorage.getItem("tasks") returns a JSON string, not an array, so tasks.push(...) throws TypeError: tasks.push is not a function. Parse it with JSON.parse(localStorage.getItem("tasks")) (and handle null).',
         hint: 'What data type does localStorage.getItem() always return when a key exists?',
         steps: [
@@ -984,6 +1140,13 @@ store.setItem("count", 5);
 const raw = store.getItem("count");
 console.log(typeof raw, raw + 1, Number(raw) + 1);`,
         },
+        options: [
+          { id: 'a', label: 'number 6 6' },
+          { id: 'b', label: 'string 6 6' },
+          { id: 'c', label: 'string 51 6' },
+          { id: 'd', label: 'string 51 NaN' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: 'string 51 6',
         hint: 'Remember what + does when one operand is a string ("5" + 1) versus when both are numbers.',
         steps: [
@@ -1060,11 +1223,42 @@ console.log(typeof raw, raw + 1, Number(raw) + 1);`,
       {
         id: 'w09-q8',
         moduleId: 'w09',
-        kind: 'conceptual',
+        kind: 'match',
         difficulty: 'Core',
         title: 'textContent vs innerHTML & classList vs Inline Styles',
         prompt:
-          'When updating a web page from JavaScript, why should you prefer textContent over innerHTML for user input, and why is classList preferred over directly editing element.style?',
+          'Match each DOM property or method to its exact behavior and best-practice role when updating a web page from JavaScript.',
+        matchSpec: {
+          pairs: [
+            {
+              id: 'p1',
+              prompt: 'el.textContent = userText',
+              expectedLabel: 'Inserts plain text safely without parsing HTML tags (prevents XSS).',
+            },
+            {
+              id: 'p2',
+              prompt: 'el.innerHTML = markup',
+              expectedLabel: 'Parses a string as HTML markup (use only with trusted templates).',
+            },
+            {
+              id: 'p3',
+              prompt: 'el.classList.toggle("active")',
+              expectedLabel: 'Switches CSS classes cleanly while keeping visual rules in stylesheets.',
+            },
+            {
+              id: 'p4',
+              prompt: 'el.style.color = "red"',
+              expectedLabel: 'Applies high-specificity inline CSS directly on the DOM element.',
+            },
+          ],
+          bank: [
+            'Parses a string as HTML markup (use only with trusted templates).',
+            'Applies high-specificity inline CSS directly on the DOM element.',
+            'Automatically saves the element state into localStorage.',
+            'Inserts plain text safely without parsing HTML tags (prevents XSS).',
+            'Switches CSS classes cleanly while keeping visual rules in stylesheets.',
+          ],
+        },
         expectedAnswer:
           'textContent inserts plain text safely without parsing HTML tags (preventing XSS injection), whereas innerHTML parses HTML markup. classList separates styling into CSS rules and toggles multiple style properties cleanly without inline-style specificity overrides.',
         hint: 'Consider both security (what if a user types <script> or <img>?) and maintainability.',
@@ -1255,6 +1449,13 @@ loaded.score += 5 * loaded.combo;
 
 console.log(state.score, loaded.score);`,
         },
+        options: [
+          { id: 'a', label: '0 10' },
+          { id: 'b', label: '20 20' },
+          { id: 'c', label: '0 15' },
+          { id: 'd', label: '0 20' },
+        ],
+        correctOptionIds: ['d'],
         expectedAnswer: '0 20',
         hint: 'JSON.parse creates a brand-new object from the saved string; modifying state later does not change saved.',
         steps: [
@@ -1294,6 +1495,25 @@ function startGame() {
   }, 1000);
 }`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'Call clearInterval(timerId) both at the start of startGame() (plus reset timeLeft = 30) and inside the callback when timeLeft <= 0.',
+          },
+          {
+            id: 'b',
+            label: 'Replace setInterval(..., 1000) with setTimeout(..., 1000) and remove the timeLeft check.',
+          },
+          {
+            id: 'c',
+            label: 'Declare let timerId inside startGame() instead of outside so each click gets a separate timer.',
+          },
+          {
+            id: 'd',
+            label: 'Use return inside if (timeLeft === 0) instead of clearInterval(timerId) to stop the interval.',
+          },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer: 'Two timer bugs: (1) clearInterval(timerId) is never called when timeLeft reaches 0, so the interval runs forever into negative numbers; (2) startGame() does not call clearInterval(timerId) or reset timeLeft before creating a new interval, causing stacked timers.',
         hint: 'What happens to an interval created by setInterval if clearInterval is never called?',
         steps: [
@@ -1361,6 +1581,25 @@ function startGame() {
         title: 'Modular Architecture & MVP Game Flow',
         prompt:
           'How should you organize the JavaScript architecture of a DOM-based browser game (such as a quiz, memory match, or whack-a-mole app) before writing all the polish features?',
+        options: [
+          {
+            id: 'a',
+            label: 'Put all game logic, timers, DOM updates, and localStorage calls inside a single click handler so everything runs in one place.',
+          },
+          {
+            id: 'b',
+            label: 'Build animations, sound effects, and extra levels first, then add the core player loop at the end.',
+          },
+          {
+            id: 'c',
+            label: 'Start with an MVP for the core player loop and split code into central state, modular logic functions, DOM rendering, event listeners, and localStorage persistence.',
+          },
+          {
+            id: 'd',
+            label: 'Store all game state in CSS classes on <body> and switch rendering to HTML5 <canvas> with an external game engine.',
+          },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer:
           'Start with an MVP implementing the core player loop, and separate the code into modular responsibilities: central game state, pure game logic functions (e.g., checkAnswer, updateScore, resetGame), DOM rendering functions, event listeners, and localStorage persistence.',
         hint: 'Think about the four main systems in any interactive app: UI, logic, state/score, and persistence.',

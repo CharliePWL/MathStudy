@@ -317,7 +317,14 @@ obj.points += 15;
 const out = JSON.stringify({ user: obj.user, points: obj.points });
 console.log(typeof raw, obj.points, out);`,
         },
-        expectedAnswer: 'string 55 {"user":"Mia","points":55}',
+        options: [
+          { id: 'a', label: 'object 55 {"user":"Mia","points":55}' },
+          { id: 'b', label: 'string 4015 {"user":"Mia","points":4015}' },
+          { id: 'c', label: 'string 55 {"user":"Mia","points":55}' },
+          { id: 'd', label: 'string 55 {"user":"Mia","points":55,"active":true}' },
+        ],
+        correctOptionIds: ['c'],
+        expectedAnswer: 'Option C: string 55 {"user":"Mia","points":55}',
         hint: 'raw starts as text (not an object yet). After JSON.parse(raw), obj.points is a real number you can add 15 to, and JSON.stringify produces compact JSON with no extra spaces.',
         steps: [
           {
@@ -349,7 +356,7 @@ console.log(typeof raw, obj.points, out);`,
         difficulty: 'Medium',
         title: 'Why Did Catch Miss the 404 Error?',
         prompt:
-          'This function fetches a nonexistent endpoint that returns HTTP 404 Not Found with an HTML error page. The developer expects catch (err) to display "Item not found!", yet instead JSON.parse throws a SyntaxError about "<". What is the bug, and how do you fix it?',
+          'This function fetches a nonexistent endpoint that returns HTTP 404 Not Found with an HTML error page. The developer expects catch (err) to handle it as an HTTP failure, yet instead response.json() throws a SyntaxError about "<". What is the bug, and how do you fix it?',
         codeSnippet: {
           language: 'javascript',
           label: 'broken-fetch.js',
@@ -363,8 +370,27 @@ console.log(typeof raw, obj.points, out);`,
   }
 }`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'fetch() does not reject on HTTP 404/500 responses; add if (!response.ok) { throw new Error("HTTP error " + response.status); } before await response.json().',
+          },
+          {
+            id: 'b',
+            label: 'await fetch(...) must be replaced with fetch(...).then(...).catch(...), because try/catch only catches synchronous errors.',
+          },
+          {
+            id: 'c',
+            label: 'response.json() requires headers: { "Accept": "application/json" } in fetch(), otherwise the server always returns HTML.',
+          },
+          {
+            id: 'd',
+            label: 'const response should be declared with let and parsed manually using JSON.parse(response) instead of response.json().',
+          },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer:
-          'fetch() does not reject on HTTP 404/500 responses. Missing `if (!response.ok) { throw new Error("HTTP " + response.status); }` before `await response.json()`.',
+          'Option A: fetch() does not reject on HTTP 404/500 responses. Missing `if (!response.ok) { throw new Error("HTTP error " + response.status); }` before `await response.json()`.',
         hint: 'When a server replies with 404, did the network connection fail, or did the server successfully send back a 404 response?',
         steps: [
           {
@@ -400,7 +426,7 @@ const data = await response.json();`,
         difficulty: 'Hard',
         title: 'Promise & Synchronous Execution Order',
         prompt:
-          'What exact 3 lines (in order) are logged to the console when this snippet executes?',
+          'In what exact order are the 3 lines logged to the console when this snippet executes?',
         codeSnippet: {
           language: 'javascript',
           label: 'async-order.js',
@@ -412,7 +438,14 @@ Promise.resolve("3: Data ready").then((msg) => {
 
 console.log("2: Still running");`,
         },
-        expectedAnswer: '1: Start\n2: Still running\n3: Data ready',
+        options: [
+          { id: 'a', label: '1: Start -> 3: Data ready -> 2: Still running' },
+          { id: 'b', label: '1: Start -> 2: Still running -> 3: Data ready' },
+          { id: 'c', label: '3: Data ready -> 1: Start -> 2: Still running' },
+          { id: 'd', label: '1: Start -> 2: Still running (the .then() callback never runs without await)' },
+        ],
+        correctOptionIds: ['b'],
+        expectedAnswer: 'Option B: 1: Start -> 2: Still running -> 3: Data ready',
         hint: 'A .then() callback never interrupts currently executing synchronous code—even if the Promise is already resolved, it waits in the microtask queue until the synchronous script finishes.',
         steps: [
           {
@@ -439,7 +472,7 @@ console.log("2: Still running");`,
         difficulty: 'Core',
         title: 'Serialize Body in a Fetch POST Request',
         prompt:
-          'Complete the missing function call in the fetch POST request below so the `comment` JavaScript object is properly sent as JSON text:\n\n`body: ____________(comment)`',
+          'Drag the correct method into the blank below so the `comment` JavaScript object is properly sent as JSON text in the fetch POST request:',
         codeSnippet: {
           language: 'javascript',
           label: 'post-comment.js',
@@ -450,6 +483,15 @@ fetch("https://example.com/comments", {
   headers: { "Content-Type": "application/json" },
   body: ____________(comment)
 });`,
+        },
+        fillBlanksSpec: {
+          segments: [
+            { text: 'body: ' },
+            { blankIndex: 0 },
+            { text: '(comment)' },
+          ],
+          bank: ['JSON.parse', 'JSON.stringify', 'String', 'toString'],
+          expected: ['JSON.stringify'],
         },
         expectedAnswer: 'JSON.stringify',
         hint: 'You are converting a JavaScript object into a JSON string (serialization), which is the opposite of JSON.parse().',
@@ -552,9 +594,28 @@ fetch("https://example.com/comments", {
         difficulty: 'Medium',
         title: 'CORS & Why Local file:// Fetches Fail',
         prompt:
-          'A student double-clicks index.html in Windows Explorer so the browser opens `file:///C:/project/index.html`, and their `fetch("tvshow.json")` call fails in the console with a CORS error. Explain why this happens, what CORS is, and two ways it behaves differently on a web server.',
+          'A student double-clicks index.html in Windows Explorer so the browser opens `file:///C:/project/index.html`, and their `fetch("tvshow.json")` call fails in the console with a CORS error. Which explanation accurately describes why this happens and how web servers handle it?',
+        options: [
+          {
+            id: 'a',
+            label: 'fetch() only supports full https:// URLs; relative paths like "tvshow.json" are invalid even when hosted on a web server.',
+          },
+          {
+            id: 'b',
+            label: 'Windows blocks browsers from reading .json files locally unless the file is renamed to .txt.',
+          },
+          {
+            id: 'c',
+            label: 'Browsers treat file:// pages as an opaque origin under the Same-Origin Policy to protect local files; serving via an HTTP server (like Live Server) puts both files on the same origin, while external APIs on other origins must send CORS headers like Access-Control-Allow-Origin.',
+          },
+          {
+            id: 'd',
+            label: 'CORS is a client-side fetch option ({ mode: "allow-all" }) that forces any external server to share its response.',
+          },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer:
-          'Browsers enforce the Same-Origin Policy and block fetch() from reading local file:// paths for security. Running via an HTTP server (like Live Server) puts HTML and tvshow.json on the same HTTP origin; for external APIs on different origins, the server must send CORS headers (e.g. Access-Control-Allow-Origin) allowing the browser to read the response.',
+          'Option C: Browsers enforce the Same-Origin Policy and block fetch() from reading local file:// paths. Running via an HTTP server (like Live Server) puts HTML and tvshow.json on the same HTTP origin; for external APIs on different origins, the server must send CORS headers (e.g. Access-Control-Allow-Origin).',
         hint: 'Think about the browser Same-Origin Policy (protocol + domain + port) and what file:// lacks compared to http://localhost:5500.',
         steps: [
           {
@@ -817,7 +878,14 @@ div {
   color: crimson;
 }`,
         },
-        expectedAnswer: 'Width: 200px, Color: crimson',
+        options: [
+          { id: 'a', label: 'Width: 250px, Color: crimson' },
+          { id: 'b', label: 'Width: 200px, Color: navy' },
+          { id: 'c', label: 'Width: 250px, Color: navy' },
+          { id: 'd', label: 'Width: 200px, Color: crimson' },
+        ],
+        correctOptionIds: ['d'],
+        expectedAnswer: 'Option D: Width: 200px, Color: crimson',
         hint: 'Check what `box-sizing: border-box` does to `width: 200px`, and compare selector specificity: `div` (0-0-1) vs `.card` (0-1-0) vs `#featured` (1-0-0).',
         steps: [
           {
@@ -858,7 +926,14 @@ for (const s of students) {
 
 console.log(passed, names.join("-"));`,
         },
-        expectedAnswer: '2 Ada-Cai',
+        options: [
+          { id: 'a', label: '2 Ada-Cai' },
+          { id: 'b', label: '2 Ada,Cai' },
+          { id: 'c', label: '3 Ada-Bo-Cai' },
+          { id: 'd', label: '4 Ada-Bo-Cai-Dan' },
+        ],
+        correctOptionIds: ['a'],
+        expectedAnswer: 'Option A: 2 Ada-Cai',
         hint: 'Make a 4-row trace table for Ada (12), Bo (8), Cai (15), Dan (5) and check which scores are >= 10.',
         steps: [
           {
@@ -882,11 +957,11 @@ console.log(passed, names.join("-"));`,
       {
         id: 'w12-q04',
         moduleId: 'w12',
-        kind: 'spot_bug',
+        kind: 'mcq_multi',
         difficulty: 'Hard',
         title: 'Form Submit + Fetch POST Double Bug Hunt',
         prompt:
-          'When the user submits `<form id="commentForm">`, the browser flashes/reloads the page and the server never receives valid JSON. Identify BOTH bugs in this event handler and write the fixed lines.',
+          'When the user submits `<form id="commentForm">`, the browser flashes/reloads the page and the server never receives valid JSON. Select BOTH fixes required in this event handler.',
         codeSnippet: {
           language: 'javascript',
           label: 'submit-comment.js',
@@ -902,8 +977,27 @@ form.addEventListener("submit", (event) => {
   });
 });`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'Add event.preventDefault(); at the top of the submit handler so the browser does not reload the page and abort the fetch().',
+          },
+          {
+            id: 'b',
+            label: 'Change the event name from "submit" to "click" on form.addEventListener(...) so the form ignores browser submission.',
+          },
+          {
+            id: 'c',
+            label: 'Replace body: payload with body: JSON.stringify(payload) so the request sends a JSON string instead of "[object Object]".',
+          },
+          {
+            id: 'd',
+            label: 'Replace body: payload with body: JSON.parse(payload) and remove the "Content-Type" header.',
+          },
+        ],
+        correctOptionIds: ['a', 'c'],
         expectedAnswer:
-          'Bug 1: Missing `event.preventDefault()` at the top of the submit handler (browser reloads the page and aborts the fetch). Bug 2: `body: payload` sends a JS object instead of `body: JSON.stringify(payload)`.',
+          'Options A and C: Add `event.preventDefault()` at the top of the submit handler (stops page reload) and serialize the body with `body: JSON.stringify(payload)`.',
         hint: 'Check what a browser does by default when a <form> is submitted, AND check what data type `fetch` needs in `body`.',
         steps: [
           {
@@ -1021,7 +1115,7 @@ form.addEventListener("submit", (event) => {
         difficulty: 'Core',
         title: 'Complete the Async Fetch Guard & JSON Parse',
         prompt:
-          'Fill in the two missing property/method names `(1)` and `(2)` in this async fetch helper:\n\n`if (!res.___(1)___)` and `const data = await res.___(2)___();`',
+          'Drag the two missing property/method tiles `(1)` and `(2)` into the blanks in this async fetch helper:',
         codeSnippet: {
           language: 'javascript',
           label: 'load-user.js',
@@ -1037,6 +1131,17 @@ form.addEventListener("submit", (event) => {
     console.error(err);
   }
 }`,
+        },
+        fillBlanksSpec: {
+          segments: [
+            { text: 'if (!res.' },
+            { blankIndex: 0 },
+            { text: ') { ... } const data = await res.' },
+            { blankIndex: 1 },
+            { text: '();' },
+          ],
+          bank: ['status', 'json', 'ok', 'text', 'stringify', 'parse'],
+          expected: ['ok', 'json'],
         },
         expectedAnswer: '(1) ok, (2) json',
         hint: '(1) is the boolean Response property that is true for 200–299 status codes; (2) is the Response method that parses a JSON body.',

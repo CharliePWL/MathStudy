@@ -245,8 +245,28 @@ git push -u origin main`,
         difficulty: 'Core',
         title: 'What HTML Stands For & Document Mode',
         prompt:
-          'Fill in the blanks:\n1) HTML stands for ____ ____ ____ ____.\n2) The declaration ____ at the very top of an HTML file tells the browser to use modern HTML5 standards mode.',
-        expectedAnswer: '1) HyperText Markup Language (or Hyper Text Markup Language)  2) <!DOCTYPE html>',
+          'Complete the two core HTML facts by dragging the correct tiles into the blanks:',
+        fillBlanksSpec: {
+          segments: [
+            { text: '1) HTML stands for' },
+            { blankIndex: 0 },
+            { blankIndex: 1 },
+            { blankIndex: 2 },
+            { text: '·  2) HTML5 standards mode doctype:' },
+            { blankIndex: 3 },
+          ],
+          bank: [
+            'Markup',
+            'Hyperlink',
+            '<!DOCTYPE html>',
+            'HyperText',
+            'Programming',
+            'Language',
+            '<html5>',
+          ],
+          expected: ['HyperText', 'Markup', 'Language', '<!DOCTYPE html>'],
+        },
+        expectedAnswer: '1) HyperText Markup Language  2) <!DOCTYPE html>',
         hint: 'Remember: HTML is a Markup language for HyperText, not a programming language, and the first line starts with <!DOCTYPE ...>.',
         steps: [
           {
@@ -307,7 +327,7 @@ git push -u origin main`,
         kind: 'spot_bug',
         difficulty: 'Core',
         title: 'Spot the HTML Bugs in a Menu Page',
-        prompt: 'Find the THREE HTML errors in this Star Pizza snippet and show how to fix them.',
+        prompt: 'Which option correctly identifies ALL THREE HTML errors in this Star Pizza snippet?',
         codeSnippet: {
           language: 'html',
           label: 'menu.html',
@@ -324,6 +344,25 @@ git push -u origin main`,
   </body>
 </html>`,
         },
+        options: [
+          {
+            id: 'a',
+            label: '1) <!DOCTYPE html> must be lowercase; 2) <h1> needs a title attribute; 3) <meta> needs a closing </meta> tag',
+          },
+          {
+            id: 'b',
+            label: '1) <link> is inside <body> instead of <head>; 2) <img> is a void element and cannot have </img>; 3) <img> is missing an alt attribute',
+          },
+          {
+            id: 'c',
+            label: '1) <html lang="en"> is invalid; 2) <img> must use href instead of src; 3) <body> cannot contain both <h1> and <img>',
+          },
+          {
+            id: 'd',
+            label: '1) <link> belongs inside <title>; 2) <img> requires a <picture> wrapper; 3) <meta charset="UTF-8" /> belongs inside <body>',
+          },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer:
           '1) <link> is inside <body> instead of <head>. 2) <img> is a void element and cannot have a closing </img> tag. 3) <img> is missing an alt attribute describing the image.',
         hint: 'Check where external stylesheets are linked and inspect the <img> tag syntax and accessibility attributes.',
@@ -358,25 +397,56 @@ git push -u origin main`,
       {
         id: 'w01-q4',
         moduleId: 'w01',
-        kind: 'conceptual',
+        kind: 'match',
         difficulty: 'Core',
-        title: 'Semantic HTML vs <div> Soup',
+        title: 'Semantic HTML Landmarks vs <div> Soup',
         prompt:
-          'Your classmate built an entire personal website using only <div> elements with class names like <div class="nav"> and <div class="main">. Explain which semantic HTML5 tags should replace those <div> elements and give two reasons why semantic HTML is better.',
+          'Instead of generic <div> elements, match each semantic HTML5 landmark tag to its proper role on a page (one card is a distractor):',
+        matchSpec: {
+          pairs: [
+            {
+              id: 'p1',
+              prompt: '<header>',
+              expectedLabel: 'Top banner / introductory site branding',
+            },
+            {
+              id: 'p2',
+              prompt: '<nav>',
+              expectedLabel: 'Primary site navigation links',
+            },
+            {
+              id: 'p3',
+              prompt: '<main>',
+              expectedLabel: 'Unique primary page content (one per page)',
+            },
+            {
+              id: 'p4',
+              prompt: '<footer>',
+              expectedLabel: 'Bottom contact, links, and copyright info',
+            },
+          ],
+          bank: [
+            'Unique primary page content (one per page)',
+            'Bottom contact, links, and copyright info',
+            'Generic non-semantic styling container (<div>)',
+            'Top banner / introductory site branding',
+            'Primary site navigation links',
+          ],
+        },
         expectedAnswer:
-          'Replace them with <header>, <nav>, <main>, <section>, <article>, and <footer>. Semantic HTML improves accessibility (screen readers can jump directly to landmarks) and makes the document structure clearer for both developers and search engines.',
-        hint: 'Think about assistive technology (screen readers) and the landmark tags used in the Introduce Yourself exercise.',
+          '<header> = Top banner / introductory site branding; <nav> = Primary site navigation links; <main> = Unique primary page content (one per page); <footer> = Bottom contact, links, and copyright info.',
+        hint: 'Think about how assistive technology (screen readers) uses landmark tags to jump to page regions.',
         steps: [
           {
             title: 'Map regions to semantic tags',
             explanation: 'Use <header> for top branding/intro, <nav> for main navigation links, <main> for the primary page content (one per page), <section> for thematic groups, <article> for standalone items, and <footer> for contact/copyright info.',
           },
           {
-            title: 'State the benefits',
+            title: 'Why semantic HTML beats <div> soup',
             explanation: '1) Accessibility: screen readers expose landmark shortcuts (e.g., "skip to main" or "jump to navigation"). 2) Maintainability & SEO: developers and search engines immediately understand content hierarchy.',
           },
         ],
-        tags: ['semantic-html', 'accessibility', 'landmarks'],
+        tags: ['semantic-html', 'accessibility', 'landmarks', 'match'],
       },
       {
         id: 'w01-q5',
@@ -385,7 +455,7 @@ git push -u origin main`,
         difficulty: 'Medium',
         title: 'Predict Relative URL Resolution',
         prompt:
-          'A project hosted at https://alice.github.io/web-intro/ has files at:\n- /web-intro/index.html\n- /web-intro/images/avatar.png\n- /web-intro/pages/about.html\n\nInside pages/about.html, predict what full URL each element resolves to, and state which one breaks (404).',
+          'A project hosted at https://alice.github.io/web-intro/ has files at:\n- /web-intro/index.html\n- /web-intro/images/avatar.png\n- /web-intro/pages/about.html\n\nInside pages/about.html, which option correctly predicts what each path resolves to and which ones break (404)?',
         codeSnippet: {
           language: 'html',
           label: 'pages/about.html',
@@ -393,6 +463,25 @@ git push -u origin main`,
 <img src="images/avatar.png" alt="Alice" />
 <a href="www.github.com">GitHub</a>`,
         },
+        options: [
+          {
+            id: 'a',
+            label: '1) ../index.html -> /web-intro/index.html (OK); 2) images/avatar.png -> /web-intro/images/avatar.png (OK); 3) www.github.com -> https://www.github.com (OK)',
+          },
+          {
+            id: 'b',
+            label: '1) ../index.html -> /web-intro/pages/index.html (404); 2) images/avatar.png -> /web-intro/images/avatar.png (OK); 3) www.github.com -> /web-intro/pages/www.github.com (404)',
+          },
+          {
+            id: 'c',
+            label: '1) ../index.html -> /web-intro/index.html (OK); 2) images/avatar.png -> /web-intro/pages/images/avatar.png (404); 3) www.github.com -> /web-intro/pages/www.github.com (404)',
+          },
+          {
+            id: 'd',
+            label: '1) ../index.html -> /index.html (404); 2) images/avatar.png -> /web-intro/pages/images/avatar.png (404); 3) www.github.com -> https://www.github.com (OK)',
+          },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer:
           '1) "../index.html" resolves to https://alice.github.io/web-intro/index.html (works). 2) "images/avatar.png" resolves to https://alice.github.io/web-intro/pages/images/avatar.png (404! Needs "../images/avatar.png"). 3) "www.github.com" resolves to https://alice.github.io/web-intro/pages/www.github.com (404! Missing https://).',
         hint: 'Every relative URL starts from the folder of the current HTML file (pages/), NOT the project root, unless it uses "../" to go up one folder.',
@@ -473,7 +562,7 @@ git push -u origin main`,
         kind: 'spot_bug',
         difficulty: 'Medium',
         title: 'Spot Semantic & Table Mistakes',
-        prompt: 'Identify TWO semantic/structural mistakes in this personal profile page snippet.',
+        prompt: 'Which option identifies the TWO semantic/structural mistakes in this personal profile page snippet?',
         codeSnippet: {
           language: 'html',
           label: 'profile.html',
@@ -495,6 +584,25 @@ git push -u origin main`,
   </table>
 </main>`,
         },
+        options: [
+          {
+            id: 'a',
+            label: '1) Two <main> elements exist on the same page (only one visible <main> is allowed); 2) Table header cells "Day" and "Course" use <td> instead of <th>',
+          },
+          {
+            id: 'b',
+            label: '1) <h1> and <h2> cannot appear in the same document; 2) <table> must be placed inside <header>',
+          },
+          {
+            id: 'c',
+            label: '1) <main> cannot contain <p> directly; 2) Table rows must use <li> instead of <tr>',
+          },
+          {
+            id: 'd',
+            label: '1) <main> must be wrapped inside <table>; 2) "Monday" and "WEB1" must use <th> instead of <td>',
+          },
+        ],
+        correctOptionIds: ['a'],
         expectedAnswer:
           '1) There are two <main> elements on the same page (a document must have only one visible <main>; the second block should be a <section> inside the single <main>). 2) The table header row uses <td> instead of <th> for "Day" and "Course".',
         hint: 'Check how many <main> landmarks are allowed per page and inspect the first row of the table.',
@@ -716,7 +824,7 @@ git push -u origin main`,
         difficulty: 'Medium',
         title: 'Works on Live Server, Unstyled on GitHub Pages',
         prompt:
-          'Your portfolio looks great on VS Code Live Server (http://127.0.0.1:5500/index.html), but after deploying to https://sara.github.io/portfolio/, all CSS and images fail with 404 errors in the DevTools Network tab. Spot the bug in index.html.',
+          'Your portfolio looks great on VS Code Live Server (http://127.0.0.1:5500/index.html), but after deploying to https://sara.github.io/portfolio/, all CSS and images fail with 404 errors in the DevTools Network tab. What is the bug in index.html?',
         codeSnippet: {
           language: 'html',
           label: 'index.html',
@@ -730,6 +838,25 @@ git push -u origin main`,
   <img src="/images/profile.jpg" alt="Sara portrait" />
 </body>`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'The viewport <meta> tag blocks external stylesheets on GitHub Pages',
+          },
+          {
+            id: 'b',
+            label: 'Self-closing /> syntax on <link> and <img> is rejected by GitHub Pages',
+          },
+          {
+            id: 'c',
+            label: 'GitHub Pages requires CSS files to be named index.css in the root folder',
+          },
+          {
+            id: 'd',
+            label: 'The leading "/" makes paths root-relative (sara.github.io/css/...) instead of relative to /portfolio/; remove the leading "/"',
+          },
+        ],
+        correctOptionIds: ['d'],
         expectedAnswer:
           'The leading "/" makes "/css/styles.css" and "/images/profile.jpg" root-relative, resolving to https://sara.github.io/css/styles.css instead of https://sara.github.io/portfolio/css/styles.css. Remove the leading slash ("css/styles.css" and "images/profile.jpg").',
         hint: 'Notice the leading slash "/" in href="/css/styles.css" and src="/images/profile.jpg", and compare the Live Server URL with the GitHub Pages URL.',
@@ -780,7 +907,26 @@ git push -u origin main`,
         difficulty: 'Medium',
         title: 'DevTools & Validation Workflow Before Submission',
         prompt:
-          'Describe the practical workflow using Browser DevTools and online validators to verify a Session 04 static site before submitting the GitHub Pages link.',
+          'Which workflow best uses Browser DevTools and online validators to verify a Session 04 static site before submitting the GitHub Pages link?',
+        options: [
+          {
+            id: 'a',
+            label: 'Only check the site in a full-screen desktop window on Live Server without deploying first',
+          },
+          {
+            id: 'b',
+            label: 'Test 375px/768px/1024px in DevTools Device Toolbar, inspect Network/Console for 404s on the live URL, and run W3C HTML & CSS validators',
+          },
+          {
+            id: 'c',
+            label: 'Edit broken CSS rules directly in the DevTools Elements panel so changes permanently save to GitHub',
+          },
+          {
+            id: 'd',
+            label: 'Run Prettier on HTML files only and skip checking images or mobile breakpoints',
+          },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer:
           '1) Use DevTools Device Toolbar to test layouts at 375px, 768px, and 1024px for overflow or broken alignment. 2) Check the DevTools Console and Network tab for 404 errors on CSS/images (catching case mismatches or bad relative paths). 3) Run HTML through validator.w3.org and CSS through jigsaw.w3.org/css-validator/ to fix syntax/accessibility errors.',
         hint: 'Combine three checks: responsive screen widths, Network/Console errors, and W3C validators.',
@@ -1026,7 +1172,7 @@ input:focus:invalid {
         kind: 'spot_bug',
         difficulty: 'Core',
         title: 'Three Bugs in a Login Form',
-        prompt: 'Inspect this login form carefully and identify the THREE bugs affecting security, accessibility, and data submission.',
+        prompt: 'Which option identifies all THREE bugs affecting security, accessibility, and data submission in this login form?',
         codeSnippet: {
           language: 'html',
           label: 'login.html',
@@ -1040,6 +1186,25 @@ input:focus:invalid {
   <button>Log in</button>
 </form>`,
         },
+        options: [
+          {
+            id: 'a',
+            label: '1) action="/login" must be a full https:// URL; 2) type="password" needs minlength; 3) <button> needs an onclick handler',
+          },
+          {
+            id: 'b',
+            label: '1) <form> is missing method="post" (defaults to GET); 2) <label for="user-email"> does not match id="email"; 3) Both <input> elements lack name attributes',
+          },
+          {
+            id: 'c',
+            label: '1) <form> must use method="get"; 2) <label for="pwd"> must match name instead of id; 3) <button> must use type="button"',
+          },
+          {
+            id: 'd',
+            label: '1) required cannot be used on type="password"; 2) <fieldset> is mandatory for a form to submit; 3) id="email" must be removed',
+          },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer:
           '1) Missing method="post" (defaults to GET, putting the password in the URL query string). 2) <label for="user-email"> does not match id="email". 3) Both <input> elements lack name attributes, so neither email nor password is sent to the server.',
         hint: 'Check the default <form> method, compare every for and id pair, and check what attribute tells the server the field key.',
@@ -1074,7 +1239,7 @@ input:focus:invalid {
         difficulty: 'Medium',
         title: 'Predict the Submitted Form URL',
         prompt:
-          'A user opens this form and immediately clicks "Search" without changing any fields. Predict the exact URL the browser navigates to.',
+          'A user opens this form and immediately clicks "Search" without changing any fields. What exact URL does the browser navigate to?',
         codeSnippet: {
           language: 'html',
           label: 'search.html',
@@ -1085,6 +1250,13 @@ input:focus:invalid {
   <button>Search</button>
 </form>`,
         },
+        options: [
+          { id: 'a', label: 'https://example.com/search?q=html&lang=en' },
+          { id: 'b', label: 'https://example.com/search?q=html&ignored=&lang=en' },
+          { id: 'c', label: 'https://example.com/search?q=html' },
+          { id: 'd', label: 'https://example.com/search (POST body only, no query string)' },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer: 'https://example.com/search?q=html',
         hint: 'Recall the default form method, what happens when an input has no name, and what disabled does during submission.',
         steps: [
@@ -1135,7 +1307,30 @@ input:focus:invalid {
         difficulty: 'Core',
         title: 'HTML5 Constraint Validation Attributes',
         prompt:
-          'Fill in the missing HTML5 attributes:\n1) Make an 8-digit Danish phone field mandatory and match exactly 8 digits: <input type="tel" name="phone" ____="\\d{8}" ____ />\n2) Restrict a numeric ticket count between 1 and 5 inclusive: <input type="number" name="tickets" ____="1" ____="5" required />',
+          'Drag the missing HTML5 constraint validation attributes into the blanks:\n1) Make an 8-digit Danish phone field mandatory and match exactly 8 digits.\n2) Restrict a numeric ticket count between 1 and 5 inclusive.',
+        fillBlanksSpec: {
+          segments: [
+            { text: '1) <input type="tel" name="phone" /* 8-digit regex */' },
+            { blankIndex: 0 },
+            { text: '/* mandatory */' },
+            { blankIndex: 1 },
+            { text: '/>\n2) <input type="number" name="tickets" /* min */' },
+            { blankIndex: 2 },
+            { text: '/* max */' },
+            { blankIndex: 3 },
+            { text: 'required />' },
+          ],
+          bank: [
+            'maxlength="8"',
+            'min="1"',
+            'required',
+            'range="1-5"',
+            'pattern="\\d{8}"',
+            'length="8"',
+            'max="5"',
+          ],
+          expected: ['pattern="\\d{8}"', 'required', 'min="1"', 'max="5"'],
+        },
         expectedAnswer: '1) pattern="\\d{8}" and required  2) min="1" and max="5"',
         hint: 'Regex validation uses pattern; mandatory fields use required; numeric range bounds use min and max.',
         steps: [
@@ -1184,7 +1379,7 @@ input:focus:invalid {
         difficulty: 'Medium',
         title: 'Default <button> Behavior Inside a Form',
         prompt:
-          'A developer puts a "Clear Preview" button inside a <form action="/save" method="post"> without specifying a type attribute. Predict what happens when the user clicks "Clear Preview", and show how to prevent that.',
+          'A developer puts a "Clear Preview" button inside a <form action="/save" method="post"> without specifying a type attribute. What happens when the user clicks "Clear Preview", and how do you prevent that?',
         codeSnippet: {
           language: 'html',
           label: 'editor-form.html',
@@ -1195,6 +1390,25 @@ input:focus:invalid {
   <button type="submit">Save</button>
 </form>`,
         },
+        options: [
+          {
+            id: 'a',
+            label: 'Nothing happens because a <button> without type is inert; add type="action" to enable it',
+          },
+          {
+            id: 'b',
+            label: 'It clears the <textarea> automatically; add type="reset" to submit instead',
+          },
+          {
+            id: 'c',
+            label: 'It submits the POST form to /save because <button> defaults to type="submit"; fix it with type="button"',
+          },
+          {
+            id: 'd',
+            label: 'It sends a GET request to the current page; fix it with type="cancel"',
+          },
+        ],
+        correctOptionIds: ['c'],
         expectedAnswer:
           'Clicking "Clear Preview" submits the POST form to /save because <button> inside a <form> defaults to type="submit". Fix it by writing <button type="button">Clear Preview</button>.',
         hint: 'What is the default type of a <button> element when the type attribute is omitted?',
@@ -1251,7 +1465,26 @@ input:focus:invalid {
         difficulty: 'Hard',
         title: 'Radio Groups vs Checkboxes & Security Limits',
         prompt:
-          '1) How must the name and value attributes be configured for a group of 3 radio buttons (e.g. Small, Medium, Large) so only one can be chosen and the server knows which size was picked?\n2) Why must a developer STILL validate form data on the server even after adding HTML5 required, min, max, and pattern attributes?',
+          'Which option correctly answers BOTH questions?\n1) How must name and value be configured for 3 radio buttons (Small, Medium, Large) so only one can be chosen and the server knows which size was picked?\n2) Why must a developer STILL validate form data on the server even after adding HTML5 required, min, max, and pattern attributes?',
+        options: [
+          {
+            id: 'a',
+            label: '1) Give each radio a different name and identical value; 2) Server validation is needed only because older browsers lack CSS',
+          },
+          {
+            id: 'b',
+            label: '1) Share the same name (e.g. name="size") with distinct value attributes; 2) Client-side HTML5 validation can be bypassed via DevTools or direct HTTP requests',
+          },
+          {
+            id: 'c',
+            label: '1) Omit name and use matching id attributes; 2) HTML5 required/pattern is already tamper-proof, so server validation is optional',
+          },
+          {
+            id: 'd',
+            label: '1) Share both the same name and same value across all 3 radios; 2) Server validation is needed only to style invalid fields',
+          },
+        ],
+        correctOptionIds: ['b'],
         expectedAnswer:
           '1) All 3 radio buttons must share the same name (e.g. name="size") so they behave as a mutually exclusive group, while each has a distinct value (value="small", value="medium", value="large") and its own unique id matching its <label for="...">. 2) Client-side HTML5 validation can be trivially bypassed using Browser DevTools or direct HTTP requests, so server-side validation is essential for security and data integrity.',
         hint: 'For radio buttons, think "shared name, distinct value, unique id". For validation, remember who controls the browser.',

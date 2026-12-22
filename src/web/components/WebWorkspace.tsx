@@ -81,7 +81,7 @@ function loadSavedWebTab(): WebTab {
   }
 }
 
-type KindFilter = 'all' | 'predict_output' | 'spot_bug' | 'concepts_exam';
+type KindFilter = 'all' | 'predict_output' | 'spot_bug' | 'drag_drop' | 'concepts_exam';
 
 export const WebWorkspace: React.FC = () => {
   const [activeTab, setActiveTab] = useState<WebTab>(() => loadSavedWebTab());
@@ -151,6 +151,7 @@ export const WebWorkspace: React.FC = () => {
     return activeModule.questions.filter((q) => {
       if (kindFilter === 'predict_output') return q.kind === 'predict_output';
       if (kindFilter === 'spot_bug') return q.kind === 'spot_bug';
+      if (kindFilter === 'drag_drop') return q.kind === 'fill_blanks' || q.kind === 'match';
       if (kindFilter === 'concepts_exam') return examKinds.has(q.kind);
       return true;
     });
@@ -875,6 +876,7 @@ export const WebWorkspace: React.FC = () => {
                           ['all', `All (${activeModule.questions.length})`],
                           ['predict_output', 'Predict Output'],
                           ['spot_bug', 'Spot & Fix Bug'],
+                          ['drag_drop', 'Drag & Drop'],
                           ['concepts_exam', 'Concepts & Exam MCQ'],
                         ] as [KindFilter, string][]
                       ).map(([val, label]) => (
